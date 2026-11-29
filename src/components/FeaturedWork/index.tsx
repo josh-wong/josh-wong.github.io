@@ -10,6 +10,7 @@ import {
 import clsx from 'clsx';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
+import Translate, {translate} from '@docusaurus/Translate';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import {useHistory, useLocation} from '@docusaurus/router';
 
@@ -82,12 +83,33 @@ const CardRegistryContext = createContext<(roles: string) => () => void>(
 );
 
 const roleOptions: Array<{label: string; value: WorkRoleFilter}> = [
-  {label: 'All work', value: 'all'},
-  {label: 'AI', value: 'ai'},
-  {label: 'Content strategy', value: 'documentation'},
-  {label: 'DevOps', value: 'devops'},
-  {label: 'Apps and games', value: 'product'},
-  {label: 'Security', value: 'security'},
+  {
+    label: translate({id: 'portfolio.filter.all', message: 'All work'}),
+    value: 'all',
+  },
+  {label: translate({id: 'portfolio.filter.ai', message: 'AI'}), value: 'ai'},
+  {
+    label: translate({
+      id: 'portfolio.filter.documentation',
+      message: 'Content strategy',
+    }),
+    value: 'documentation',
+  },
+  {
+    label: translate({id: 'portfolio.filter.devops', message: 'DevOps'}),
+    value: 'devops',
+  },
+  {
+    label: translate({
+      id: 'portfolio.filter.product',
+      message: 'Apps and games',
+    }),
+    value: 'product',
+  },
+  {
+    label: translate({id: 'portfolio.filter.security', message: 'Security'}),
+    value: 'security',
+  },
 ];
 
 function readRoleFromSearch(search: string): WorkRoleFilter {
@@ -166,18 +188,32 @@ export function RoleFilter({className}: RoleFilterProps) {
   // Every WorkCard is counted; the "More projects and guides" list is not.
   const statusText =
     total === 0
-      ? 'Showing all work'
+      ? translate({id: 'portfolio.status.unknown', message: 'Showing all work'})
       : role === 'all'
-        ? `Showing all ${total} items`
-        : `Showing ${matching} of ${total} items`;
+        ? translate(
+            {id: 'portfolio.status.all', message: 'Showing all {total} items'},
+            {total},
+          )
+        : translate(
+            {
+              id: 'portfolio.status.filtered',
+              message: 'Showing {matching} of {total} items',
+            },
+            {matching, total},
+          );
 
   return (
     <div className={clsx(styles.roleFilter, className)}>
-      <p className={styles.roleFilterLabel}>Filter by focus area</p>
+      <p className={styles.roleFilterLabel}>
+        <Translate id="portfolio.filter.label">Filter by focus area</Translate>
+      </p>
       <div
         className={styles.roleFilterOptions}
         role="group"
-        aria-label="Filter work by role">
+        aria-label={translate({
+          id: 'portfolio.filter.groupLabel',
+          message: 'Filter work by role',
+        })}>
         {roleOptions.map((option) => (
           <button
             type="button"
@@ -300,7 +336,11 @@ export function WorkCard({
   return (
     <article className={clsx('card', styles.card)}>
       <div className={styles.visual} data-category={category}>
-        {featured && <span className={styles.featuredBadge}>Featured</span>}
+        {featured && (
+          <span className={styles.featuredBadge}>
+            <Translate id="portfolio.card.featured">Featured</Translate>
+          </span>
+        )}
         <span className={styles.categoryLabel}>{category}</span>
       </div>
       <div className={clsx('card__body', styles.body)}>
@@ -308,8 +348,17 @@ export function WorkCard({
           {title}
         </Heading>
         <p className={styles.description}>{description}</p>
-        {myRole && <p className={styles.myRole}>My role: {myRole}</p>}
-        <ul className={styles.tags} aria-label={`${title} topics`}>
+        {myRole && (
+          <p className={styles.myRole}>
+            <Translate id="portfolio.card.myRole" values={{myRole}}>
+              {'My role: {myRole}'}
+            </Translate>
+          </p>
+        )}
+        <ul className={styles.tags} aria-label={translate(
+            {id: 'portfolio.card.topics', message: '{title} topics'},
+            {title},
+          )}>
           {tags.map((tag) => (
             <li key={tag}>
               <span className={styles.tag}>{tag}</span>
