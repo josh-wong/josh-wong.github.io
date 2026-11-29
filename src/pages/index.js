@@ -7,31 +7,33 @@ import styles from './index.module.css';
 
 const featured = [
   {
-    title: 'AI access to Scalar docs',
+    title: translate({message: 'AI access to Scalar docs'}),
     to: 'https://medium.com/scalar-engineering/going-ai-native-to-enhance-how-humans-and-agents-access-scalardb-and-scalardl-docs-fb7dbb0d304b',
-    summary: 'How I made ScalarDB and ScalarDL docs easier for people and AI agents to use.',
+    summary: translate({
+      message: 'How I made ScalarDB and ScalarDL docs easier for people and AI agents to use.',
+    }),
   },
   {
-    title: 'Yen Lens',
+    title: translate({message: 'Yen Lens'}),
     to: 'https://yenlens.080f53.com/',
-    summary: 'Compare what a purchase in Japan costs relative to monthly take-home pay.',
+    summary: translate({
+      message: 'Compare what a purchase in Japan costs relative to monthly take-home pay.',
+    }),
   },
   {
-    title: 'ScalarDB and ScalarDL docs platform',
+    title: translate({message: 'ScalarDB and ScalarDL docs platform'}),
     to: 'https://medium.com/scalar-engineering/migrating-the-scalardb-and-scalardl-docs-sites-from-jekyll-to-docusaurus-cc900ef7dedf',
-    summary: 'Versioned documentation, navigation, and contributions to the product repositories.',
+    summary: translate({
+      message: 'Versioned documentation, navigation, and contributions to the product repositories.',
+    }),
   },
   {
-    title: 'EcoFootprint',
+    title: translate({message: 'EcoFootprint'}),
     to: 'https://gitlab.com/josh-wong/eco-footprint',
-    summary: 'A local tool for estimating the electricity and water use of AI coding sessions.',
+    summary: translate({
+      message: 'A local tool for estimating the electricity and water use of AI coding sessions.',
+    }),
   },
-  // Copy this entry to feature another project. The first entry is the lead card.
-  // {
-  //   title: 'Project title',
-  //   to: '/portfolio/case-studies/project-slug/',
-  //   summary: 'One sentence about what you made and who it helps.',
-  // },
 ];
 
 export default function Home() {
