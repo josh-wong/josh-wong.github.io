@@ -56,7 +56,7 @@ const CardsSocial = [
       page: 'https://famichiki.jp/@josh',
     },
     description: (
-      <Translate id="social.masatadon.description">
+      <Translate id="social.mastodon.description">
         
       </Translate>
     ),
