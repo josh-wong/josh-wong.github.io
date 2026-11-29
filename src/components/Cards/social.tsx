@@ -56,7 +56,7 @@ const CardsSocial = [
       page: 'https://famichiki.jp/@josh',
     },
     description: (
-      <Translate id="social.masatadon.description">
+      <Translate id="social.mastodon.description">
         
       </Translate>
     ),
@@ -74,13 +74,13 @@ const CardsSocial = [
     ),
   },
   {
-    name: 'Twitter',
+    name: 'X',
     // image: '<LINK_TO>.png',
     url: {
-      page: 'https://twitter.com/080f53',
+      page: 'https://x.com/080f53',
     },
     description: (
-      <Translate id="social.twitter.description">
+      <Translate id="social.x.description">
         
       </Translate>
     ),

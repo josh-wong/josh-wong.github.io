@@ -31,7 +31,7 @@ const portfolioDarkPrismTheme = {
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: '080f53',
+  title: 'Josh Wong',
   tagline: "Ramblings of a technical writer in Japan🗾",
   favicon: 'img/favicon.ico',
 
@@ -96,7 +96,7 @@ const config = {
             type: 'all',
             title: '',
             description: '',
-            copyright: 'Copyright © ${new Date().getFullYear()} 080f53',
+            copyright: 'Copyright © ${new Date().getFullYear()} Josh Wong',
             limit: null,
           },
           routeBasePath: 'blog',
@@ -254,9 +254,9 @@ const config = {
       // Replace with your project's social card
       image: 'img/site-logo.png',
       navbar: {
-        title: '',
+        title: 'Josh Wong',
         logo: {
-          alt: '080f53 logo',
+          alt: '',
           src: 'img/site-logo.png',
           srcDark: 'img/site-logo-dark.png',
         },
@@ -267,13 +267,10 @@ const config = {
           //   position: 'left',
           //   label: 'Tutorial',
           // },
-          {
-            to: '/blog',
-            label: 'Blog',
-            position: 'left'
-          },
-          {to: 'portfolio', label: 'Portfolio', position: 'left'},
-          {to: 'about', label: 'About', position: 'left'},
+          // {to: '/resume', label: 'Resume', position: 'left'},
+          {to: '/portfolio', label: 'Portfolio', position: 'left'},
+          {to: '/blog', label: 'Blog', position: 'left'},
+          {to: '/about', label: 'About', position: 'left'},
           // Custom notification as a React component.
           {
             type: 'custom-NotificationBell',
@@ -325,15 +322,19 @@ const config = {
         style: 'dark',
         links: [
           {
-            title: '080F53',
+            title: 'Josh Wong',
             items: [
-              {
-                label: 'Blog',
-                to: '/blog',
-              },
+              // {
+              //   label: 'Resume',
+              //   to: '/resume',
+              // },
               {
                 label: 'Portfolio',
                 to: '/portfolio',
+              },
+              {
+                label: 'Blog',
+                to: '/blog',
               },
               {
                 label: 'About',
@@ -353,17 +354,21 @@ const config = {
                 href: 'https://github.com/josh-wong',
               },
               {
+                label: 'GitLab',
+                href: 'https://gitlab.com/josh-wong',
+              },
+              {
                 label: 'LinkedIn',
                 href: 'https://www.linkedin.com/in/wongjoshua',
               },
               {
-                label: 'Twitter',
-                href: 'https://twitter.com/080f53',
+                label: 'X',
+                href: 'https://x.com/080f53',
               },
             ],
           },
         ],
-        copyright: `Copyright © ${new Date().getFullYear()} 080f53. <a href="https://docusaurus.io/">Built with Docusaurus</a>.`,
+        copyright: `Copyright © ${new Date().getFullYear()} Josh Wong. <a href="https://docusaurus.io/">Built with Docusaurus</a>.`,
       },
       colorMode: {
         defaultMode: 'light',
