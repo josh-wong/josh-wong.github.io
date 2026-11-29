@@ -60,6 +60,10 @@ interface RoleResultsProps {
   children: ReactNode;
 }
 
+interface MoreProjectsProps {
+  children: ReactNode;
+}
+
 interface FeaturedWorkSectionProps {
   children: ReactNode;
 }
@@ -206,6 +210,25 @@ export function RoleSection({children, id, title}: RoleSectionProps) {
     <section className={styles.roleSection}>
       <Heading as="h2" id={id}>
         {title}
+      </Heading>
+      {children}
+    </section>
+  );
+}
+
+// Filtered views list only role-matched cards, so this catch-all list
+// appears only when every project is on screen.
+export function MoreProjects({children}: MoreProjectsProps) {
+  const role = useContext(RoleContext);
+
+  if (role !== 'all') {
+    return null;
+  }
+
+  return (
+    <section className={styles.roleSection}>
+      <Heading as="h2" id="more-projects">
+        More projects and guides
       </Heading>
       {children}
     </section>
