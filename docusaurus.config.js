@@ -81,7 +81,7 @@ const config = {
       ({
         docs: {
           path: 'docs',
-          routeBasePath: '/projects',
+          routeBasePath: '/portfolio',
           sidebarPath: './sidebars.js',
         //   // Please change this to your repo.
         //   // Remove this to remove the "edit this page" links.
@@ -144,10 +144,17 @@ const config = {
             from: '/blog/2023/03/how-to-fix-an-issue-with-the-obsidian-app-not-opening-and-syncing-on-your-iphone',
           },
           {
-            to: '/projects/passgen',
+            to: '/portfolio/passgen/',
             from: '/passgen',
           },
         ],
+        // The portfolio section used to live under /projects.
+        createRedirects(existingPath) {
+          if (!existingPath.startsWith('/portfolio')) {
+            return undefined;
+          }
+          return [existingPath.replace('/portfolio', '/projects')];
+        },
       },
     ],
     require.resolve('docusaurus-plugin-image-zoom'),
@@ -263,7 +270,7 @@ const config = {
             label: 'Blog',
             position: 'left'
           },
-          {to: 'projects', label: 'Portfolio', position: 'left'},
+          {to: 'portfolio', label: 'Portfolio', position: 'left'},
           {to: 'about', label: 'About', position: 'left'},
           // Custom notification as a React component.
           {
@@ -288,7 +295,7 @@ const config = {
               {
                 id: 2,
                 message: 'Check out the unofficial Baird beer flavor quadrants🍺',
-                url: '/projects/baird-beer-quadrants'
+                url: '/portfolio/baird-beer-quadrants'
               },
             ],
           },
@@ -324,7 +331,7 @@ const config = {
               },
               {
                 label: 'Portfolio',
-                to: '/projects',
+                to: '/portfolio',
               },
               {
                 label: 'About',
