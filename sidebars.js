@@ -11,6 +11,15 @@
 
 // @ts-check
 
+// Every guide sidebar opens with this link. Each sidebar needs its own label
+// translation in i18n/versioned_docs/ja-jp/docusaurus-plugin-content-docs/current.json.
+const portfolioBackLink = {
+  type: 'link',
+  label: 'Portfolio',
+  href: '/portfolio/',
+  className: 'sidebar-back-to-portfolio',
+};
+
 /** @type {import('@docusaurus/plugin-content-docs').SidebarsConfig} */
 const sidebars = {
   // By default, Docusaurus generates a sidebar from the docs folder structure
@@ -30,7 +39,7 @@ const sidebars = {
   */
 
   bairdBeerQuadrants: [
-    {type: 'link', label: 'Portfolio', href: '/portfolio/', className: 'sidebar-back-to-portfolio'},
+    portfolioBackLink,
     {
       type: 'doc',
       label: 'About the Baird Brewing beer profile quadrants',
@@ -43,7 +52,7 @@ const sidebars = {
     'baird-beer-quadrants/beers-taproom-exclusive',
   ],
   bitcoinCashNodeOnRaspberryPi: [
-    {type: 'link', label: 'Portfolio', href: '/portfolio/', className: 'sidebar-back-to-portfolio'},
+    portfolioBackLink,
     {
       type: 'doc',
       label: 'About Bitcoin Cash Node on a Raspberry Pi 4',
@@ -68,7 +77,7 @@ const sidebars = {
     },
   ],
   zuneSoftwareSetup: [
-    {type: 'link', label: 'Portfolio', href: '/portfolio/', className: 'sidebar-back-to-portfolio'},
+    portfolioBackLink,
     {
       type: 'doc',
       label: 'About the Microsoft Zune device and Zune software setup guide',
@@ -82,7 +91,7 @@ const sidebars = {
     'zune-software-setup/references',
   ],
   musicCollection: [
-    {type: 'link', label: 'Portfolio', href: '/portfolio/', className: 'sidebar-back-to-portfolio'},
+    portfolioBackLink,
     {
       type: 'doc',
       label: 'Music collection',
@@ -132,7 +141,7 @@ const sidebars = {
     },
   ],
   passgen: [
-    {type: 'link', label: 'Portfolio', href: '/portfolio/', className: 'sidebar-back-to-portfolio'},
+    portfolioBackLink,
     {
       type: 'doc',
       label: 'About passGen',
@@ -144,7 +153,7 @@ const sidebars = {
     'passgen/references',
   ],
   vulnerabilityFixes: [
-    {type: 'link', label: 'Portfolio', href: '/portfolio/', className: 'sidebar-back-to-portfolio'},
+    portfolioBackLink,
     {
       type: 'doc',
       label: 'About the vulnerability fixes',
