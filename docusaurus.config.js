@@ -357,8 +357,8 @@ const config = {
                 href: 'https://www.linkedin.com/in/wongjoshua',
               },
               {
-                label: 'Twitter',
-                href: 'https://twitter.com/080f53',
+                label: 'X',
+                href: 'https://x.com/080f53',
               },
             ],
           },
