@@ -364,4 +364,6 @@ html[data-theme="dark"] .notification-dropdown {
 
 .sidebar-back-to-portfolio > .menu__link::before {
   content: "\2190\00a0";
+  /* The empty alt text keeps screen readers from announcing "leftwards arrow". */
+  content: "\2190\00a0" / "";
 }
