@@ -9,7 +9,9 @@ import DocBreadcrumbsStructuredData from '@theme/DocBreadcrumbs/StructuredData';
 import styles from './styles.module.css';
 
 const PORTFOLIO_HREF = '/portfolio/';
-const PORTFOLIO_INDEX_DOC_ID = 'index';
+// The Portfolio home is the docs plugin's root page. Its slug stays '/' in every
+// locale, unlike its permalink, which carries the locale prefix.
+const PORTFOLIO_HOME_SLUG = '/';
 
 // Every doc is a Portfolio page, so every trail reads Home > Portfolio > ...
 // Docusaurus only builds a trail for docs in a sidebar, so docs outside one
@@ -27,7 +29,7 @@ export default function DocBreadcrumbs() {
   const portfolioItem = {label: portfolioLabel, href: PORTFOLIO_HREF};
 
   const ownPageItem = {label: metadata.title, href: metadata.permalink};
-  const isPortfolioHome = metadata.id === PORTFOLIO_INDEX_DOC_ID;
+  const isPortfolioHome = metadata.slug === PORTFOLIO_HOME_SLUG;
   const trail = isPortfolioHome
     ? [portfolioItem]
     : [portfolioItem, ...(sidebarBreadcrumbs ?? [ownPageItem])];
