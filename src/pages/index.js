@@ -70,8 +70,9 @@ export default function Home() {
                 linkedin: <Link to="https://www.linkedin.com/in/wongjoshua/">LinkedIn</Link>,
                 github: <Link to="https://github.com/josh-wong">GitHub</Link>,
                 gitlab: <Link to="https://gitlab.com/josh-wong">GitLab</Link>,
+                bandcamp: <Link to="https://bandcamp.com/080f53">Bandcamp</Link>,
               }}>
-              {'Connect with me on {linkedin}, {github}, or {gitlab}.'}
+              {'Connect with me on {linkedin}, {github}, {gitlab}, or {bandcamp}.'}
             </Translate>
           </p>
         </header>
