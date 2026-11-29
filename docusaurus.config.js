@@ -150,10 +150,12 @@ const config = {
         ],
         // The portfolio section used to live under /projects.
         createRedirects(existingPath) {
-          if (!existingPath.startsWith('/portfolio')) {
+          const isPortfolioPath =
+            existingPath === '/portfolio' || existingPath.startsWith('/portfolio/');
+          if (!isPortfolioPath) {
             return undefined;
           }
-          return [existingPath.replace('/portfolio', '/projects')];
+          return [existingPath.replace(/^\/portfolio/, '/projects')];
         },
       },
     ],
