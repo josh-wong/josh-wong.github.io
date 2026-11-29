@@ -26,10 +26,11 @@ export default function DocBreadcrumbs() {
   });
   const portfolioItem = {label: portfolioLabel, href: PORTFOLIO_HREF};
 
+  const ownPageItem = {label: metadata.title, href: metadata.permalink};
   const isPortfolioHome = metadata.id === PORTFOLIO_INDEX_DOC_ID;
   const trail = isPortfolioHome
     ? [portfolioItem]
-    : [portfolioItem, ...(sidebarBreadcrumbs ?? [{label: metadata.title}])];
+    : [portfolioItem, ...(sidebarBreadcrumbs ?? [ownPageItem])];
 
   return (
     <>
