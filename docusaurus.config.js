@@ -32,7 +32,7 @@ const portfolioDarkPrismTheme = {
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Josh Wong',
-  tagline: "Ramblings of a technical writer in Japan🗾",
+  tagline: "Developer documentation, content strategy, and AI-driven development in Kanagawa, Japan",
   favicon: 'img/favicon.ico',
 
   // Set the production url of your site here
