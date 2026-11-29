@@ -31,7 +31,7 @@ const portfolioDarkPrismTheme = {
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: '080f53',
+  title: 'Josh Wong',
   tagline: "Ramblings of a technical writer in Japan🗾",
   favicon: 'img/favicon.ico',
 
@@ -96,7 +96,7 @@ const config = {
             type: 'all',
             title: '',
             description: '',
-            copyright: 'Copyright © ${new Date().getFullYear()} 080f53',
+            copyright: 'Copyright © ${new Date().getFullYear()} Josh Wong',
             limit: null,
           },
           routeBasePath: 'blog',
@@ -254,7 +254,7 @@ const config = {
       // Replace with your project's social card
       image: 'img/site-logo.png',
       navbar: {
-        title: '',
+        title: 'Josh Wong',
         logo: {
           alt: '080f53 logo',
           src: 'img/site-logo.png',
@@ -322,7 +322,7 @@ const config = {
         style: 'dark',
         links: [
           {
-            title: '080F53',
+            title: 'Josh Wong',
             items: [
               // {
               //   label: 'Resume',
@@ -368,7 +368,7 @@ const config = {
             ],
           },
         ],
-        copyright: `Copyright © ${new Date().getFullYear()} 080f53. <a href="https://docusaurus.io/">Built with Docusaurus</a>.`,
+        copyright: `Copyright © ${new Date().getFullYear()} Josh Wong. <a href="https://docusaurus.io/">Built with Docusaurus</a>.`,
       },
       colorMode: {
         defaultMode: 'light',
