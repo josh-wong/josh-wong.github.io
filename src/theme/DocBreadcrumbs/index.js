@@ -55,7 +55,7 @@ export default function DocBreadcrumbs() {
               item.type === 'category' && item.linkUnlisted ? undefined : item.href;
             return (
               <li
-                key={index}
+                key={item.href ?? item.label}
                 className={clsx('breadcrumbs__item', {
                   'breadcrumbs__item--active': isLast,
                 })}>
