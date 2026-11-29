@@ -154,16 +154,13 @@ export function RoleFilter({className}: RoleFilterProps) {
     window.dispatchEvent(new PopStateEvent('popstate'));
   };
 
-  const activeLabel =
-    role === 'all'
-      ? 'all work'
-      : roleOptions.find((option) => option.value === role)?.label;
-  const countSummary =
+  // Before cards register (server render, first paint) the total is unknown.
+  const statusText =
     total === 0
-      ? ''
+      ? 'Showing all work'
       : role === 'all'
-        ? ` (${total} projects)`
-        : ` (${matching} of ${total} projects)`;
+        ? `Showing all ${total} projects`
+        : `Showing ${matching} of ${total} projects`;
 
   return (
     <div className={clsx(styles.roleFilter, className)}>
@@ -184,7 +181,7 @@ export function RoleFilter({className}: RoleFilterProps) {
         ))}
       </div>
       <p className={styles.roleFilterStatus} aria-live="polite">
-        Showing {activeLabel}{countSummary}
+        {statusText}
       </p>
     </div>
   );
