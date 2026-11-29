@@ -41,7 +41,7 @@ export default function Home() {
   useBrokenLinks().collectAnchor('connect');
   return (
     <Layout
-      title={translate({message: 'Documentation, content strategy, & AI-driven development'})}
+      title={translate({message: 'Documentation, content strategy, and AI-driven development'})}
       description={translate({
         message: 'Josh Wong is a senior technical writer and content strategist in Fujisawa, Kanagawa, Japan. Selected work in developer documentation, content strategy, and AI-driven development.',
       })}>
@@ -65,10 +65,14 @@ export default function Home() {
             </Link>
           </div>
           <p className={styles.connect} id="connect">
-            <Translate>Connect with me on</Translate>{' '}
-            <Link to="https://www.linkedin.com/in/wongjoshua/">LinkedIn</Link>,{' '}
-            <Link to="https://github.com/josh-wong">GitHub</Link>, <Translate>or</Translate>{' '}
-            <Link to="https://gitlab.com/josh-wong">GitLab</Link>.
+            <Translate
+              values={{
+                linkedin: <Link to="https://www.linkedin.com/in/wongjoshua/">LinkedIn</Link>,
+                github: <Link to="https://github.com/josh-wong">GitHub</Link>,
+                gitlab: <Link to="https://gitlab.com/josh-wong">GitLab</Link>,
+              }}>
+              {'Connect with me on {linkedin}, {github}, or {gitlab}.'}
+            </Translate>
           </p>
         </header>
         <section className={styles.featured} aria-labelledby="featured-work">
@@ -89,12 +93,16 @@ export default function Home() {
           </div>
         </section>
         <p className={styles.note}>
-          <Translate>
-            The name 080f53 comes from a dark blue-violet hex color that I like. Because the name is unique, it was easier to get a domain name for it.
-          </Translate>{' '}
-          <Link to="https://www.youtube.com/watch?v=LJt8iPnxnmQ">
-            <Translate>Check out my guest appearance on the "Life + Data" podcast.</Translate>
-          </Link>
+          <Translate
+            values={{
+              podcastLink: (
+                <Link to="https://www.youtube.com/watch?v=LJt8iPnxnmQ">
+                  <Translate>Check out my guest appearance on the "Life + Data" podcast.</Translate>
+                </Link>
+              ),
+            }}>
+            {'The name 080f53 comes from a dark blue-violet hex color that I like. Because the name is unique, it was easier to get a domain name for it. {podcastLink}'}
+          </Translate>
         </p>
       </main>
     </Layout>
