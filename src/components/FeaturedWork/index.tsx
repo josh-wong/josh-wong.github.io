@@ -142,7 +142,15 @@ export function RoleFilter({className}: RoleFilterProps) {
 
   const history = useHistory();
   const location = useLocation();
+  // The live region stays empty until the reader changes the filter, so
+  // screen readers do not announce the count that appears after hydration.
+  const [hasChangedRole, setHasChangedRole] = useState(false);
   const selectRole = (nextRole: WorkRoleFilter) => {
+    if (nextRole === role) {
+      return;
+    }
+
+    setHasChangedRole(true);
     const searchParams = new URLSearchParams(location.search);
     if (nextRole === 'all') {
       searchParams.delete('role');
@@ -181,10 +189,9 @@ export function RoleFilter({className}: RoleFilterProps) {
           </button>
         ))}
       </div>
-      <p
-        className={styles.roleFilterStatus}
-        aria-live="polite">
-        {statusText}
+      <p className={styles.roleFilterStatus}>{statusText}</p>
+      <p className={styles.visuallyHidden} role="status" aria-live="polite">
+        {hasChangedRole ? statusText : ''}
       </p>
     </div>
   );

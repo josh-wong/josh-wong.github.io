@@ -67,6 +67,18 @@
   margin-top: 0.5rem;
 }
 
+.visuallyHidden {
+  border: 0;
+  clip: rect(0, 0, 0, 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
 .roleSection {
   margin-block: 0.25rem 1.5rem;
 }
