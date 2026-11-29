@@ -4,42 +4,70 @@ import {ThemeClassNames} from '@docusaurus/theme-common';
 import {useDoc, useSidebarBreadcrumbs} from '@docusaurus/plugin-content-docs/client';
 import Link from '@docusaurus/Link';
 import {translate} from '@docusaurus/Translate';
-import DocBreadcrumbs from '@theme-original/DocBreadcrumbs';
+import HomeBreadcrumbItem from '@theme/DocBreadcrumbs/Items/Home';
+import DocBreadcrumbsStructuredData from '@theme/DocBreadcrumbs/StructuredData';
+import styles from './styles.module.css';
 
-// Docs outside any sidebar get no breadcrumbs from Docusaurus, which leaves
-// single-page projects without a way back to the Portfolio.
-export default function DocBreadcrumbsWithPortfolio(props) {
+const PORTFOLIO_HREF = '/portfolio/';
+const PORTFOLIO_INDEX_DOC_ID = 'index';
+
+// Every doc is a Portfolio page, so every trail reads Home > Portfolio > ...
+// Docusaurus only builds a trail for docs in a sidebar, so docs outside one
+// (single-page projects) fall back to their own title. On the Portfolio home
+// page the trail ends at Portfolio instead of repeating it.
+export default function DocBreadcrumbs() {
   const sidebarBreadcrumbs = useSidebarBreadcrumbs();
   const {metadata} = useDoc();
 
-  if (sidebarBreadcrumbs) {
-    return <DocBreadcrumbs {...props} />;
-  }
+  const portfolioLabel = translate({
+    id: 'theme.docs.breadcrumbs.portfolio',
+    message: 'Portfolio',
+    description: 'The breadcrumb label for the Portfolio page',
+  });
+  const portfolioItem = {label: portfolioLabel, href: PORTFOLIO_HREF};
+
+  const isPortfolioHome = metadata.id === PORTFOLIO_INDEX_DOC_ID;
+  const trail = isPortfolioHome
+    ? [portfolioItem]
+    : [portfolioItem, ...(sidebarBreadcrumbs ?? [{label: metadata.title}])];
 
   return (
-    <nav
-      className={clsx(ThemeClassNames.docs.docBreadcrumbs, 'margin-bottom--md')}
-      aria-label={translate({
-        id: 'theme.docs.breadcrumbs.navAriaLabel',
-        message: 'Breadcrumbs',
-        description: 'The ARIA label for the breadcrumbs',
-      })}>
-      <ul className="breadcrumbs">
-        <li className="breadcrumbs__item">
-          <Link className="breadcrumbs__link" href="/portfolio/">
-            <span>
-              {translate({
-                id: 'theme.docs.breadcrumbs.portfolio',
-                message: 'Portfolio',
-                description: 'The breadcrumb label linking to the Portfolio page',
-              })}
-            </span>
-          </Link>
-        </li>
-        <li className="breadcrumbs__item breadcrumbs__item--active">
-          <span className="breadcrumbs__link">{metadata.title}</span>
-        </li>
-      </ul>
-    </nav>
+    <>
+      <DocBreadcrumbsStructuredData breadcrumbs={trail} />
+      <nav
+        className={clsx(
+          ThemeClassNames.docs.docBreadcrumbs,
+          styles.breadcrumbsContainer,
+        )}
+        aria-label={translate({
+          id: 'theme.docs.breadcrumbs.navAriaLabel',
+          message: 'Breadcrumbs',
+          description: 'The ARIA label for the breadcrumbs',
+        })}>
+        <ul className="breadcrumbs">
+          <HomeBreadcrumbItem />
+          {trail.map((item, index) => {
+            const isLast = index === trail.length - 1;
+            const href =
+              item.type === 'category' && item.linkUnlisted ? undefined : item.href;
+            return (
+              <li
+                key={index}
+                className={clsx('breadcrumbs__item', {
+                  'breadcrumbs__item--active': isLast,
+                })}>
+                {href && !isLast ? (
+                  <Link className="breadcrumbs__link" href={href}>
+                    <span>{item.label}</span>
+                  </Link>
+                ) : (
+                  <span className="breadcrumbs__link">{item.label}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </>
   );
 }
