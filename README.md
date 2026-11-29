@@ -1,9 +1,7 @@
 # 👋🏼Welcome!
 
-Hey there! My name is **Josh Wong**, and I'm a technical writer and knowledge management specialist living and working in Kanagawa, Japan.
+Hey there! My name is **Josh Wong**, and I'm a senior technical writer and content strategist living and working in Kanagawa, Japan. I work on developer documentation, content strategy, and AI-driven development.
 
-I enjoy writing, sharing knowledge, improving user experiences, and learning new things💡
+This repository contains my portfolio site, which I've built by using [Docusaurus](https://docusaurus.io/).
 
-This repository contains a site that I've built by using [Docusaurus](https://docusaurus.io/).
-
-You can see my site at [Ramblings of a technical writer in Japan🗾](https://www.080f53.com/).
+You can see my site at [www.080f53.com](https://www.080f53.com/).
