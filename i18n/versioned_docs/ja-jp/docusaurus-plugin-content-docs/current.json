@@ -1,0 +1,26 @@
+{
+  "sidebar.bairdBeerQuadrants.link.Portfolio": {
+    "message": "ポートフォリオ",
+    "description": "The label for link 'Portfolio' in sidebar 'bairdBeerQuadrants', linking to '/portfolio/'"
+  },
+  "sidebar.bitcoinCashNodeOnRaspberryPi.link.Portfolio": {
+    "message": "ポートフォリオ",
+    "description": "The label for link 'Portfolio' in sidebar 'bitcoinCashNodeOnRaspberryPi', linking to '/portfolio/'"
+  },
+  "sidebar.zuneSoftwareSetup.link.Portfolio": {
+    "message": "ポートフォリオ",
+    "description": "The label for link 'Portfolio' in sidebar 'zuneSoftwareSetup', linking to '/portfolio/'"
+  },
+  "sidebar.musicCollection.link.Portfolio": {
+    "message": "ポートフォリオ",
+    "description": "The label for link 'Portfolio' in sidebar 'musicCollection', linking to '/portfolio/'"
+  },
+  "sidebar.passgen.link.Portfolio": {
+    "message": "ポートフォリオ",
+    "description": "The label for link 'Portfolio' in sidebar 'passgen', linking to '/portfolio/'"
+  },
+  "sidebar.vulnerabilityFixes.link.Portfolio": {
+    "message": "ポートフォリオ",
+    "description": "The label for link 'Portfolio' in sidebar 'vulnerabilityFixes', linking to '/portfolio/'"
+  }
+}

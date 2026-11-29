@@ -11,6 +11,15 @@
 
 // @ts-check
 
+// Every guide sidebar opens with this link. Each sidebar needs its own label
+// translation in i18n/versioned_docs/ja-jp/docusaurus-plugin-content-docs/current.json.
+const portfolioBackLink = {
+  type: 'link',
+  label: 'Portfolio',
+  href: '/portfolio/',
+  className: 'sidebar-back-to-portfolio',
+};
+
 /** @type {import('@docusaurus/plugin-content-docs').SidebarsConfig} */
 const sidebars = {
   // By default, Docusaurus generates a sidebar from the docs folder structure
@@ -29,60 +38,8 @@ const sidebars = {
   ],
   */
 
-  projects: [
-    {
-      type: 'doc',
-      label: 'Alignee',
-      id: 'alignee/index',
-    },
-    {
-      type: 'doc',
-      label: 'Baird Brewing beer profile quadrants',
-      id: 'baird-beer-quadrants/index',
-    },
-    {
-      type: 'doc',
-      label: 'Bitcoin Cash Node on a Raspberry Pi 4',
-      id: 'bitcoin-cash-node-on-raspberry-pi/index',
-    },
-    {
-      type: 'doc',
-      label: 'Microsoft Zune device and Zune software setup guide',
-      id: 'zune-software-setup/index',
-    },
-    {
-      type: 'doc',
-      label: 'Music collection',
-      id: 'music-collection/index',
-    },
-    {
-      type: 'doc',
-      label: 'passgen',
-      id: 'passgen/index',
-    },
-    {
-      type: 'doc',
-      label: 'PokerOdds AI',
-      id: 'pokerodds-ai/index',
-    },
-    {
-      type: 'doc',
-      label: 'Signal sticker packs',
-      id: 'signal-stickers/index',
-    },
-    {
-      type: 'doc',
-      label: 'Tegata',
-      id: 'tegata/index',
-    },
-    {
-      type: 'doc',
-      label: 'Vulnerability fixes',
-      id: 'vulnerability-fixes/index',
-    },
-  ],
-
   bairdBeerQuadrants: [
+    portfolioBackLink,
     {
       type: 'doc',
       label: 'About the Baird Brewing beer profile quadrants',
@@ -95,6 +52,7 @@ const sidebars = {
     'baird-beer-quadrants/beers-taproom-exclusive',
   ],
   bitcoinCashNodeOnRaspberryPi: [
+    portfolioBackLink,
     {
       type: 'doc',
       label: 'About Bitcoin Cash Node on a Raspberry Pi 4',
@@ -119,6 +77,7 @@ const sidebars = {
     },
   ],
   zuneSoftwareSetup: [
+    portfolioBackLink,
     {
       type: 'doc',
       label: 'About the Microsoft Zune device and Zune software setup guide',
@@ -132,6 +91,7 @@ const sidebars = {
     'zune-software-setup/references',
   ],
   musicCollection: [
+    portfolioBackLink,
     {
       type: 'doc',
       label: 'Music collection',
@@ -181,6 +141,7 @@ const sidebars = {
     },
   ],
   passgen: [
+    portfolioBackLink,
     {
       type: 'doc',
       label: 'About passGen',
@@ -192,12 +153,18 @@ const sidebars = {
     'passgen/references',
   ],
   vulnerabilityFixes: [
+    portfolioBackLink,
+    {
+      type: 'doc',
+      label: 'About the vulnerability fixes',
+      id: 'vulnerability-fixes/index',
+    },
     {
       type: 'doc',
       label: 'eMudhra certificate fix',
       id: 'vulnerability-fixes/emudhra-cert-fix',
     },
-  ]
+  ],
 };
 
 export default sidebars;
