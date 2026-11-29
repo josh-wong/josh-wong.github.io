@@ -353,6 +353,10 @@ const config = {
                 href: 'https://github.com/josh-wong',
               },
               {
+                label: 'GitLab',
+                href: 'https://gitlab.com/josh-wong',
+              },
+              {
                 label: 'LinkedIn',
                 href: 'https://www.linkedin.com/in/wongjoshua',
               },
