@@ -91,7 +91,7 @@ export default function Home() {
             The name 080f53 comes from a dark blue-violet hex color that I like. Because the name is unique, it was easier to get a domain name for it.
           </Translate>{' '}
           <Link to="https://www.youtube.com/watch?v=LJt8iPnxnmQ">
-            <Translate>Listen to my "Life + Data" podcast episode.</Translate>
+            <Translate>Check out my guest appearance on the "Life + Data" podcast.</Translate>
           </Link>
         </p>
       </main>
