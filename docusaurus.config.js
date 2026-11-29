@@ -263,64 +263,7 @@ const config = {
             label: 'Blog',
             position: 'left'
           },
-          {
-            type: 'dropdown',
-            label: 'Projects',
-            to: 'projects',
-            position: 'left',
-            items: [
-              {
-                type: 'doc',
-                label: 'Alignee🎯',
-                docId: 'alignee/index',
-              },
-              {
-                type: 'doc',
-                label: 'Baird beer profile quadrants🍺',
-                docId: 'baird-beer-quadrants/index',
-              },
-              {
-                type: 'doc',
-                label: 'Bitcoin Cash Node on Raspberry Pi🪙',
-                docId: 'bitcoin-cash-node-on-raspberry-pi/index',
-              },
-              {
-                type: 'doc',
-                label: 'Microsoft Zune device and software setup🎵',
-                docId: 'zune-software-setup/index',
-              },
-              {
-                type: 'doc',
-                label: 'Music collection💿',
-                docId: 'music-collection/index',
-              },
-              {
-                type: 'doc',
-                label: 'passGen🔐',
-                docId: 'passgen/index',
-              },
-              {
-                type: 'doc',
-                label: 'PokerOdds AI♥️',
-                docId: 'pokerodds-ai/index',
-              },
-              {
-                type: 'doc',
-                label: 'Signal sticker packs🎁',
-                docId: 'signal-stickers/index',
-              },
-              {
-                type: 'doc',
-                label: 'Tegata🔐',
-                docId: 'tegata/index',
-              },
-              {
-                type: 'doc',
-                label: 'Vulnerability fixes🚨',
-                docId: 'vulnerability-fixes/index',
-              },
-            ],
-          },
+          {to: 'projects', label: 'Portfolio', position: 'left'},
           {to: 'about', label: 'About', position: 'left'},
           // Custom notification as a React component.
           {
@@ -380,7 +323,7 @@ const config = {
                 to: '/blog',
               },
               {
-                label: 'Projects',
+                label: 'Portfolio',
                 to: '/projects',
               },
               {
