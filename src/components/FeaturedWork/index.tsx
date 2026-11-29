@@ -10,6 +10,7 @@ import {
 import clsx from 'clsx';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
+import useIsBrowser from '@docusaurus/useIsBrowser';
 import {useHistory, useLocation} from '@docusaurus/router';
 
 import styles from './styles.module.css';
@@ -95,7 +96,11 @@ function readRoleFromSearch(search: string): WorkRoleFilter {
 }
 
 export function RoleDirectory({children}: RoleDirectoryProps) {
-  const role = readRoleFromSearch(useLocation().search);
+  const {search} = useLocation();
+  // Static HTML is rendered without a query string, so the first client render
+  // must also show "all" or hydration mismatches on a shared ?role= link.
+  const isBrowser = useIsBrowser();
+  const role = isBrowser ? readRoleFromSearch(search) : 'all';
   // Each card registers its roles as a comma-joined string so the filter
   // status can report counts without the page data being duplicated.
   const [registeredCardRoles, setRegisteredCardRoles] = useState<string[]>([]);
@@ -137,10 +142,6 @@ export function RoleFilter({className}: RoleFilterProps) {
 
   const history = useHistory();
   const location = useLocation();
-  // Live announcements only make sense for changes the user caused; the
-  // count settling after hydration would otherwise be read on every load.
-  const [hasSelectedRole, setHasSelectedRole] = useState(false);
-
   const selectRole = (nextRole: WorkRoleFilter) => {
     const searchParams = new URLSearchParams(location.search);
     if (nextRole === 'all') {
@@ -150,18 +151,17 @@ export function RoleFilter({className}: RoleFilterProps) {
     }
     const search = searchParams.toString();
 
-    setHasSelectedRole(true);
     history.push({...location, search: search ? `?${search}` : ''});
   };
 
   // Before cards register (server render, first paint) the total is unknown.
-  // Hero cards are the only counted items; "More projects and guides" are not.
+  // Every WorkCard is counted; the "More projects and guides" list is not.
   const statusText =
     total === 0
       ? 'Showing all work'
       : role === 'all'
-        ? `Showing all ${total} featured items`
-        : `Showing ${matching} of ${total} featured items`;
+        ? `Showing all ${total} items`
+        : `Showing ${matching} of ${total} items`;
 
   return (
     <div className={clsx(styles.roleFilter, className)}>
@@ -183,7 +183,7 @@ export function RoleFilter({className}: RoleFilterProps) {
       </div>
       <p
         className={styles.roleFilterStatus}
-        aria-live={hasSelectedRole ? 'polite' : undefined}>
+        aria-live="polite">
         {statusText}
       </p>
     </div>
