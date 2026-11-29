@@ -95,13 +95,18 @@ export default function Home() {
         <p className={styles.note}>
           <Translate
             values={{
+              colorLink: (
+                <Link to="https://encycolorpedia.com/080f53">
+                  <Translate>dark blue-violet hex color</Translate>
+                </Link>
+              ),
               podcastLink: (
                 <Link to="https://www.youtube.com/watch?v=LJt8iPnxnmQ">
                   <Translate>Check out my guest appearance on the "Life + Data" podcast.</Translate>
                 </Link>
               ),
             }}>
-            {'The name 080f53 comes from a dark blue-violet hex color that I like. Because the name is unique, it was easier to get a domain name for it. {podcastLink}'}
+            {'The name 080f53 comes from a {colorLink} that I like. Because the name is unique, it was easier to get a domain name for it. {podcastLink}'}
           </Translate>
         </p>
       </main>
