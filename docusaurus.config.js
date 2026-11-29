@@ -144,6 +144,10 @@ const config = {
             from: '/blog/2023/03/how-to-fix-an-issue-with-the-obsidian-app-not-opening-and-syncing-on-your-iphone',
           },
           {
+            to: '/',
+            from: '/about',
+          },
+          {
             to: '/portfolio/passgen/',
             from: '/passgen',
           },
@@ -270,7 +274,6 @@ const config = {
           // {to: '/resume', label: 'Resume', position: 'left'},
           {to: '/portfolio', label: 'Portfolio', position: 'left'},
           {to: '/blog', label: 'Blog', position: 'left'},
-          {to: '/about', label: 'About', position: 'left'},
           // Custom notification as a React component.
           {
             type: 'custom-NotificationBell',
@@ -335,10 +338,6 @@ const config = {
               {
                 label: 'Blog',
                 to: '/blog',
-              },
-              {
-                label: 'About',
-                to: '/about',
               },
               {
                 label: 'Cookie policy',
