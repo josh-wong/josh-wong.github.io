@@ -353,3 +353,15 @@ html[data-theme="dark"] .notification-dropdown {
     width: 20px;
   }
 }
+
+/* Set the "Portfolio" back link apart from the chapter entries in guide sidebars. */
+.sidebar-back-to-portfolio > .menu__link {
+  font-weight: var(--ifm-font-weight-semibold);
+  border-bottom: 1px solid var(--ifm-toc-border-color);
+  border-radius: 0;
+  margin-bottom: 0.5rem;
+}
+
+.sidebar-back-to-portfolio > .menu__link::before {
+  content: "\2190\00a0";
+}
