@@ -6,14 +6,12 @@
 .featured h2,
 .featured h3 {
   color: var(--portfolio-heading);
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 400;
-  line-height: 1.08;
+  line-height: 1.12;
 }
 
 .headline {
   font-size: clamp(2.4rem, 7vw, 5.2rem);
-  letter-spacing: -0.055em;
+  letter-spacing: -0.03em;
 }
 
 .intro {
