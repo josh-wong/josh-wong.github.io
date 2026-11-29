@@ -32,6 +32,11 @@ const sidebars = {
   projects: [
     {
       type: 'doc',
+      label: 'Alignee',
+      id: 'alignee/index',
+    },
+    {
+      type: 'doc',
       label: 'Baird Brewing beer profile quadrants',
       id: 'baird-beer-quadrants/index',
     },
@@ -54,6 +59,11 @@ const sidebars = {
       type: 'doc',
       label: 'passgen',
       id: 'passgen/index',
+    },
+    {
+      type: 'doc',
+      label: 'PokerOdds AI',
+      id: 'pokerodds-ai/index',
     },
     {
       type: 'doc',
