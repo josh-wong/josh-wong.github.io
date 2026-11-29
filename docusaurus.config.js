@@ -256,7 +256,7 @@ const config = {
       navbar: {
         title: 'Josh Wong',
         logo: {
-          alt: '080f53 logo',
+          alt: '',
           src: 'img/site-logo.png',
           srcDark: 'img/site-logo-dark.png',
         },
