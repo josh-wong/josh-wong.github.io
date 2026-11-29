@@ -1,8 +1,13 @@
 import React from 'react';
 import clsx from 'clsx';
 import {ThemeClassNames} from '@docusaurus/theme-common';
-import {useDoc, useSidebarBreadcrumbs} from '@docusaurus/plugin-content-docs/client';
+import {
+  useActivePlugin,
+  useDoc,
+  useSidebarBreadcrumbs,
+} from '@docusaurus/plugin-content-docs/client';
 import Link from '@docusaurus/Link';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import {translate} from '@docusaurus/Translate';
 import HomeBreadcrumbItem from '@theme/DocBreadcrumbs/Items/Home';
 import DocBreadcrumbsStructuredData from '@theme/DocBreadcrumbs/StructuredData';
@@ -20,13 +25,19 @@ const PORTFOLIO_HOME_SLUG = '/';
 export default function DocBreadcrumbs() {
   const sidebarBreadcrumbs = useSidebarBreadcrumbs();
   const {metadata} = useDoc();
+  const portfolioHref = useBaseUrl(PORTFOLIO_HREF);
+  const breadcrumbsDisabled = useActivePlugin()?.pluginData.breadcrumbs === false;
+
+  if (breadcrumbsDisabled) {
+    return null;
+  }
 
   const portfolioLabel = translate({
     id: 'theme.docs.breadcrumbs.portfolio',
     message: 'Portfolio',
     description: 'The breadcrumb label for the Portfolio page',
   });
-  const portfolioItem = {label: portfolioLabel, href: PORTFOLIO_HREF};
+  const portfolioItem = {label: portfolioLabel, href: portfolioHref};
 
   const ownPageItem = {label: metadata.title, href: metadata.permalink};
   const isPortfolioHome = metadata.slug === PORTFOLIO_HOME_SLUG;
