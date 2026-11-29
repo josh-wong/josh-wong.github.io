@@ -267,13 +267,10 @@ const config = {
           //   position: 'left',
           //   label: 'Tutorial',
           // },
-          {
-            to: '/blog',
-            label: 'Blog',
-            position: 'left'
-          },
-          {to: 'portfolio', label: 'Portfolio', position: 'left'},
-          {to: 'about', label: 'About', position: 'left'},
+          // {to: '/resume', label: 'Resume', position: 'left'},
+          {to: '/portfolio', label: 'Portfolio', position: 'left'},
+          {to: '/blog', label: 'Blog', position: 'left'},
+          {to: '/about', label: 'About', position: 'left'},
           // Custom notification as a React component.
           {
             type: 'custom-NotificationBell',
@@ -327,13 +324,17 @@ const config = {
           {
             title: '080F53',
             items: [
-              {
-                label: 'Blog',
-                to: '/blog',
-              },
+              // {
+              //   label: 'Resume',
+              //   to: '/resume',
+              // },
               {
                 label: 'Portfolio',
                 to: '/portfolio',
+              },
+              {
+                label: 'Blog',
+                to: '/blog',
               },
               {
                 label: 'About',
