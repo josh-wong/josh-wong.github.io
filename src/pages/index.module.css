@@ -41,14 +41,14 @@
 }
 
 .action:focus-visible,
-.contact a:focus-visible,
+.connect a:focus-visible,
 .note a:focus-visible,
 .grid a:focus-visible {
   outline: 2px solid var(--portfolio-focus);
   outline-offset: 4px;
 }
 
-.contact {
+.connect {
   margin-top: 1.5rem;
   color: var(--portfolio-muted);
 }

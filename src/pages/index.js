@@ -36,7 +36,7 @@ const featured = [
 
 export default function Home() {
   // Docusaurus only registers heading ids, so register this plain id for the cookie policy link.
-  useBrokenLinks().collectAnchor('contact');
+  useBrokenLinks().collectAnchor('connect');
   return (
     <Layout
       title={translate({message: 'Documentation, content strategy, & AI-driven development'})}
@@ -62,8 +62,8 @@ export default function Home() {
               <Translate>Browse all work</Translate>
             </Link>
           </div>
-          <p className={styles.contact} id="contact">
-            <Translate>Contact me on</Translate>{' '}
+          <p className={styles.connect} id="connect">
+            <Translate>Connect with me on</Translate>{' '}
             <Link to="https://www.linkedin.com/in/wongjoshua/">LinkedIn</Link>,{' '}
             <Link to="https://github.com/josh-wong">GitHub</Link>, <Translate>or</Translate>{' '}
             <Link to="https://gitlab.com/josh-wong">GitLab</Link>.
