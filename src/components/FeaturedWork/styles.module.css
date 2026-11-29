@@ -71,10 +71,6 @@
   margin-block: 0.25rem 1.5rem;
 }
 
-.featuredSection {
-  margin-block: 0.25rem 1.5rem;
-}
-
 .roleSection + .roleSection {
   border-top: 1px solid var(--portfolio-divider);
   padding-top: 1.25rem;
@@ -189,6 +185,12 @@
   margin-bottom: 0.75rem;
 }
 
+.myRole {
+  color: var(--portfolio-muted);
+  font-size: 0.85rem;
+  margin: 0 0 1rem;
+}
+
 .description {
   flex: 1;
   margin-bottom: 1rem;
@@ -286,10 +288,4 @@
   .card:hover {
     transform: none;
   }
-}
-
-.myRole {
-  color: var(--portfolio-muted);
-  font-size: 0.85rem;
-  margin: 0 0 1rem;
 }

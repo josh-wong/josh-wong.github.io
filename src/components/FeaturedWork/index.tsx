@@ -10,6 +10,7 @@ import {
 import clsx from 'clsx';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
+import {useHistory, useLocation} from '@docusaurus/router';
 
 import styles from './styles.module.css';
 
@@ -88,17 +89,13 @@ const roleOptions: Array<{label: string; value: WorkRoleFilter}> = [
   {label: 'Security', value: 'security'},
 ];
 
-function readRoleFromUrl(): WorkRoleFilter {
-  if (typeof window === 'undefined') {
-    return 'all';
-  }
-
-  const role = new URLSearchParams(window.location.search).get('role');
+function readRoleFromSearch(search: string): WorkRoleFilter {
+  const role = new URLSearchParams(search).get('role');
   return roleOptions.find((option) => option.value === role)?.value ?? 'all';
 }
 
 export function RoleDirectory({children}: RoleDirectoryProps) {
-  const [role, setRole] = useState<WorkRoleFilter>('all');
+  const role = readRoleFromSearch(useLocation().search);
   // Each card registers its roles as a comma-joined string so the filter
   // status can report counts without the page data being duplicated.
   const [registeredCardRoles, setRegisteredCardRoles] = useState<string[]>([]);
@@ -123,14 +120,6 @@ export function RoleDirectory({children}: RoleDirectoryProps) {
     [registeredCardRoles, role],
   );
 
-  useEffect(() => {
-    const syncRole = () => setRole(readRoleFromUrl());
-    syncRole();
-    window.addEventListener('popstate', syncRole);
-
-    return () => window.removeEventListener('popstate', syncRole);
-  }, []);
-
   return (
     <RoleContext.Provider value={role}>
       <CardRegistryContext.Provider value={registerCard}>
@@ -146,25 +135,33 @@ export function RoleFilter({className}: RoleFilterProps) {
   const role = useContext(RoleContext);
   const {matching, total} = useContext(ProjectCountsContext);
 
-  const selectRole = (nextRole: WorkRoleFilter) => {
-    const url = new URL(window.location.href);
-    if (nextRole === 'all') {
-      url.searchParams.delete('role');
-    } else {
-      url.searchParams.set('role', nextRole);
-    }
-    window.history.pushState({}, '', url);
+  const history = useHistory();
+  const location = useLocation();
+  // Live announcements only make sense for changes the user caused; the
+  // count settling after hydration would otherwise be read on every load.
+  const [hasSelectedRole, setHasSelectedRole] = useState(false);
 
-    window.dispatchEvent(new PopStateEvent('popstate'));
+  const selectRole = (nextRole: WorkRoleFilter) => {
+    const searchParams = new URLSearchParams(location.search);
+    if (nextRole === 'all') {
+      searchParams.delete('role');
+    } else {
+      searchParams.set('role', nextRole);
+    }
+    const search = searchParams.toString();
+
+    setHasSelectedRole(true);
+    history.push({...location, search: search ? `?${search}` : ''});
   };
 
   // Before cards register (server render, first paint) the total is unknown.
+  // Hero cards are the only counted items; "More projects and guides" are not.
   const statusText =
     total === 0
       ? 'Showing all work'
       : role === 'all'
-        ? `Showing all ${total} projects`
-        : `Showing ${matching} of ${total} projects`;
+        ? `Showing all ${total} featured items`
+        : `Showing ${matching} of ${total} featured items`;
 
   return (
     <div className={clsx(styles.roleFilter, className)}>
@@ -184,7 +181,9 @@ export function RoleFilter({className}: RoleFilterProps) {
           </button>
         ))}
       </div>
-      <p className={styles.roleFilterStatus} aria-live="polite">
+      <p
+        className={styles.roleFilterStatus}
+        aria-live={hasSelectedRole ? 'polite' : undefined}>
         {statusText}
       </p>
     </div>
@@ -243,7 +242,7 @@ export function FeaturedWorkSection({children}: FeaturedWorkSectionProps) {
   }
 
   return (
-    <section className={styles.featuredSection}>
+    <section className={styles.roleSection}>
       <Heading as="h2" id="featured-work">
         Featured work
       </Heading>
