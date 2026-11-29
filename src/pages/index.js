@@ -25,8 +25,8 @@ function HomepageHeader() {
           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
           <Link
             className="button button--secondary button--lg"
-            to="/projects/">
-            Projects
+            to="/portfolio/">
+            Portfolio
           </Link>
         </div>
       </div>

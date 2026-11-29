@@ -81,7 +81,7 @@ const config = {
       ({
         docs: {
           path: 'docs',
-          routeBasePath: '/projects',
+          routeBasePath: '/portfolio',
           sidebarPath: './sidebars.js',
         //   // Please change this to your repo.
         //   // Remove this to remove the "edit this page" links.
@@ -144,10 +144,19 @@ const config = {
             from: '/blog/2023/03/how-to-fix-an-issue-with-the-obsidian-app-not-opening-and-syncing-on-your-iphone',
           },
           {
-            to: '/projects/passgen',
+            to: '/portfolio/passgen/',
             from: '/passgen',
           },
         ],
+        // The portfolio section used to live under /projects.
+        createRedirects(existingPath) {
+          const isPortfolioPath =
+            existingPath === '/portfolio' || existingPath.startsWith('/portfolio/');
+          if (!isPortfolioPath) {
+            return undefined;
+          }
+          return [existingPath.replace(/^\/portfolio/, '/projects')];
+        },
       },
     ],
     require.resolve('docusaurus-plugin-image-zoom'),
@@ -263,64 +272,7 @@ const config = {
             label: 'Blog',
             position: 'left'
           },
-          {
-            type: 'dropdown',
-            label: 'Projects',
-            to: 'projects',
-            position: 'left',
-            items: [
-              {
-                type: 'doc',
-                label: 'Alignee🎯',
-                docId: 'alignee/index',
-              },
-              {
-                type: 'doc',
-                label: 'Baird beer profile quadrants🍺',
-                docId: 'baird-beer-quadrants/index',
-              },
-              {
-                type: 'doc',
-                label: 'Bitcoin Cash Node on Raspberry Pi🪙',
-                docId: 'bitcoin-cash-node-on-raspberry-pi/index',
-              },
-              {
-                type: 'doc',
-                label: 'Microsoft Zune device and software setup🎵',
-                docId: 'zune-software-setup/index',
-              },
-              {
-                type: 'doc',
-                label: 'Music collection💿',
-                docId: 'music-collection/index',
-              },
-              {
-                type: 'doc',
-                label: 'passGen🔐',
-                docId: 'passgen/index',
-              },
-              {
-                type: 'doc',
-                label: 'PokerOdds AI♥️',
-                docId: 'pokerodds-ai/index',
-              },
-              {
-                type: 'doc',
-                label: 'Signal sticker packs🎁',
-                docId: 'signal-stickers/index',
-              },
-              {
-                type: 'doc',
-                label: 'Tegata🔐',
-                docId: 'tegata/index',
-              },
-              {
-                type: 'doc',
-                label: 'Vulnerability fixes🚨',
-                docId: 'vulnerability-fixes/index',
-              },
-            ],
-          },
+          {to: 'portfolio', label: 'Portfolio', position: 'left'},
           {to: 'about', label: 'About', position: 'left'},
           // Custom notification as a React component.
           {
@@ -345,7 +297,7 @@ const config = {
               {
                 id: 2,
                 message: 'Check out the unofficial Baird beer flavor quadrants🍺',
-                url: '/projects/baird-beer-quadrants'
+                url: '/portfolio/baird-beer-quadrants'
               },
             ],
           },
@@ -380,8 +332,8 @@ const config = {
                 to: '/blog',
               },
               {
-                label: 'Projects',
-                to: '/projects',
+                label: 'Portfolio',
+                to: '/portfolio',
               },
               {
                 label: 'About',
