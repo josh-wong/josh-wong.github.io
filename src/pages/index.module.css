@@ -38,7 +38,7 @@
   font-weight: 600;
 }
 
-.action:focus-visible,
+.actions a:focus-visible,
 .connect a:focus-visible,
 .note a:focus-visible,
 .grid a:focus-visible {
