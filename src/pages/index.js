@@ -63,16 +63,18 @@ export default function Home() {
             <Link className={styles.action} to="/portfolio/">
               <Translate>Browse all work</Translate>
             </Link>
+            <Link to="https://www.linkedin.com/in/wongjoshua/">
+              <Translate>View LinkedIn profile</Translate>
+            </Link>
           </div>
           <p className={styles.connect} id="connect">
             <Translate
               values={{
-                linkedin: <Link to="https://www.linkedin.com/in/wongjoshua/">LinkedIn</Link>,
                 github: <Link to="https://github.com/josh-wong">GitHub</Link>,
                 gitlab: <Link to="https://gitlab.com/josh-wong">GitLab</Link>,
                 bandcamp: <Link to="https://bandcamp.com/080f53">Bandcamp</Link>,
               }}>
-              {'Connect with me on {linkedin}, {github}, {gitlab}, or {bandcamp}.'}
+              {'Connect with me on {github}, {gitlab}, or {bandcamp}.'}
             </Translate>
           </p>
         </header>
