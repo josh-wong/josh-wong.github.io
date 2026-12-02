@@ -108,6 +108,10 @@ p a {
   text-decoration: none;
 }
 
+.cookie-preferences-button {
+  margin-block-end: 1rem;
+}
+
 html[data-theme="dark"] .card {
   border: 1px solid var(--portfolio-brand-border);
 }
