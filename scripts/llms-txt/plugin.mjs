@@ -32,12 +32,19 @@ function listBlogPages(blogContent, toPage) {
     .map(toPage);
 }
 
-/** Prefixes a page's title with its project's, because titles such as "Conclusion" repeat. */
-function nameWithProject(page, docPages, portfolioUrl) {
-  const projectPath = page.url.slice(portfolioUrl.length).split('/')[0];
-  const projectUrl = `${portfolioUrl}${projectPath}/`;
-  const project = docPages.find((candidate) => candidate.url === projectUrl);
-  return project && project !== page ? `${project.title}: ${page.title}` : page.title;
+/**
+ * Prefixes a page's title with the titles of the index pages above it, up to its
+ * project's, because titles such as "Conclusion" repeat within and across projects.
+ */
+function nameWithParents(page, docPages, portfolioUrl) {
+  const parents = docPages.filter(
+    ({url}) =>
+      url.endsWith('/') &&
+      url !== portfolioUrl &&
+      url !== page.url &&
+      page.url.startsWith(url),
+  );
+  return [...parents, page].map(({title}) => title).join(': ');
 }
 
 function firstSentence(description) {
@@ -173,7 +180,7 @@ export default function llmsTxtPlugin(context, {summary, profiles, componentText
         pages: [
           ...docs.map((page) => ({
             ...page,
-            title: nameWithProject(page, docs, portfolio.url),
+            title: nameWithParents(page, docs, portfolio.url),
           })),
           ...posts,
         ],
