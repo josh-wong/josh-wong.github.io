@@ -195,18 +195,45 @@ function convertWorkCard(node, page) {
   ];
 }
 
-/** Records each `[title](url): description` list item as a portfolio entry. */
+/** Returns the first link in the node, at any depth, or `undefined` if there is none. */
+function findFirstLink(node) {
+  if (node.type === 'link') {
+    return node;
+  }
+  for (const child of node.children ?? []) {
+    const nestedLink = findFirstLink(child);
+    if (nestedLink) {
+      return nestedLink;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Records each `[title](url): description` list item as a portfolio entry. The link
+ * can be formatted, as in `**[title](url)**`. Warns about an item that has no link.
+ */
 function convertMoreProjects(node, page) {
   const children = convertChildren(node, page);
   const listItems = children
     .filter((child) => child.type === 'list')
     .flatMap((list) => list.children);
   for (const item of listItems) {
-    const [projectLink, ...rest] = item.children[0].children;
+    // An item's first block is its summary. Any later blocks are nested detail.
+    const [summary] = item.children;
+    const summaryText = toString(summary);
+    const projectLink = summary && findFirstLink(summary);
+    if (!projectLink) {
+      page.warn(`the <MoreProjects> item "${summaryText}" has no link, so llms.txt omits it`);
+      continue;
+    }
+    const title = toString(projectLink);
     page.portfolioEntries.push({
-      title: toString(projectLink),
+      title,
       url: projectLink.url,
-      description: toString(rest).replace(/^:\s*/, ''),
+      description: summaryText
+        .slice(summaryText.indexOf(title) + title.length)
+        .replace(/^:\s*/, ''),
     });
   }
   return [heading(2, [text('More projects and guides')]), ...children];
