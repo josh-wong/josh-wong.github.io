@@ -98,35 +98,72 @@ function toPhrasing(nodes) {
   );
 }
 
-/** Evaluates the literal strings and arrays that content passes as JSX props. */
+/**
+ * Evaluates the literal strings and arrays that content passes as JSX props.
+ * Returns `undefined` for anything else, including an array with a non-literal item.
+ */
 function evaluateLiteral(expression) {
   switch (expression?.type) {
     case 'Literal':
       return expression.value;
-    case 'ArrayExpression':
-      return expression.elements.map(evaluateLiteral);
+    case 'TemplateLiteral':
+      return expression.expressions.length === 0
+        ? expression.quasis[0].value.cooked
+        : undefined;
+    case 'ArrayExpression': {
+      const items = expression.elements.map(evaluateLiteral);
+      return items.includes(undefined) ? undefined : items;
+    }
     default:
       return undefined;
   }
 }
 
-/** Returns the element's props. A prop that isn't a literal is `undefined`. */
-function readProps(node) {
+/**
+ * Returns the named props that the element sets. Warns about a named prop whose
+ * value isn't a literal, and leaves it `undefined`.
+ */
+function readProps(node, propNames, page) {
   const props = {};
-  for (const attribute of node.attributes) {
-    if (attribute.type !== 'mdxJsxAttribute') {
+  for (const {type, name, value} of node.attributes) {
+    if (type !== 'mdxJsxAttribute') {
+      page.warn(`<${node.name}> spreads props, which can't be read`);
       continue;
     }
-    const isExpression = typeof attribute.value === 'object' && attribute.value !== null;
-    props[attribute.name] = isExpression
-      ? evaluateLiteral(attribute.value.data?.estree?.body[0]?.expression)
-      : attribute.value;
+    if (!propNames.includes(name)) {
+      continue;
+    }
+    const isExpression = typeof value === 'object' && value !== null;
+    props[name] = isExpression
+      ? evaluateLiteral(value.data?.estree?.body[0]?.expression)
+      : value;
+    if (props[name] === undefined) {
+      page.warn(`the ${name} prop of <${node.name}> isn't a literal, so it was left out`);
+    }
   }
   return props;
 }
 
+const workCardProps = [
+  'action',
+  'category',
+  'description',
+  'href',
+  'myRole',
+  'secondaryAction',
+  'secondaryHref',
+  'tags',
+  'tertiaryAction',
+  'tertiaryHref',
+  'title',
+];
+
 function convertWorkCard(node, page) {
-  const card = readProps(node);
+  const card = readProps(node, workCardProps, page);
+  if (!card.title || !card.href) {
+    page.warn('a <WorkCard> has no readable title or href, so the card was left out');
+    return [];
+  }
   page.portfolioEntries.push({
     title: card.title,
     url: page.resolveUrl(card.href),
@@ -134,9 +171,9 @@ function convertWorkCard(node, page) {
   });
 
   const facts = [
-    `Type: ${card.category}`,
+    card.category && `Type: ${card.category}`,
     card.myRole && `My role: ${card.myRole}`,
-    `Topics: ${card.tags.join(', ')}`,
+    card.tags && `Topics: ${card.tags.join(', ')}`,
   ].filter(Boolean);
   const links = [
     [card.action, card.href],
@@ -146,7 +183,7 @@ function convertWorkCard(node, page) {
 
   return [
     heading(3, [text(card.title)]),
-    paragraph([text(card.description)]),
+    ...(card.description ? [paragraph([text(card.description)])] : []),
     {
       type: 'list',
       spread: false,
@@ -186,29 +223,33 @@ const componentConverters = {
   RoleFilter: () => [],
   RoleResults: convertChildren,
   RoleSection: (node, page) => [
-    heading(2, [text(readProps(node).title)]),
+    heading(2, [text(readProps(node, ['title'], page).title ?? '')]),
     ...convertChildren(node, page),
   ],
-  TabItem: (node, page) => [
-    paragraph([strong([text(readProps(node).label ?? readProps(node).value)])]),
-    ...toBlocks(convertChildren(node, page)),
-  ],
+  TabItem: (node, page) => {
+    const {label, value} = readProps(node, ['label', 'value'], page);
+    return [
+      paragraph([strong([text(label ?? value ?? '')])]),
+      ...toBlocks(convertChildren(node, page)),
+    ];
+  },
   Tabs: convertChildren,
   WorkCard: convertWorkCard,
 };
 
 const htmlConverters = {
-  a: (node, page) => [
-    {
-      type: 'link',
-      url: page.resolveUrl(readProps(node).href),
-      children: toPhrasing(convertChildren(node, page)),
-    },
-  ],
+  a: (node, page) => {
+    const {href} = readProps(node, ['href'], page);
+    const children = toPhrasing(convertChildren(node, page));
+    return href ? [{type: 'link', url: page.resolveUrl(href), children}] : children;
+  },
   br: () => [{type: 'break'}],
   details: convertChildren,
   div: (node, page) => toBlocks(convertChildren(node, page)),
-  img: (node, page) => convertImage(readProps(node).src, readProps(node).alt, page),
+  img: (node, page) => {
+    const {src, alt} = readProps(node, ['src', 'alt'], page);
+    return convertImage(src, alt, page);
+  },
   p: (node, page) => [paragraph(toPhrasing(convertChildren(node, page)))],
   summary: (node, page) => [
     paragraph([strong(toPhrasing(convertChildren(node, page)))]),
