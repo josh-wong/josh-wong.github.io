@@ -91,11 +91,25 @@ function toBlocks(nodes) {
   return blocks;
 }
 
-/** Unwraps paragraphs and headings so that their text can sit inside a heading, link, or cell. */
-function toPhrasing(nodes) {
-  return nodes.flatMap((node) =>
-    phrasingTypes.has(node.type) ? [node] : toPhrasing(node.children ?? []),
-  );
+/**
+ * Unwraps blocks so that their text can sit inside a heading, link, or paragraph.
+ * A space separates each unwrapped block from its neighbors. Warns about a block
+ * that has no inline form, such as a code block, and leaves it out.
+ */
+function toPhrasing(nodes, page) {
+  const isBlock = (node) => !phrasingTypes.has(node.type);
+  return nodes.flatMap((node, index) => {
+    const separator =
+      index > 0 && (isBlock(node) || isBlock(nodes[index - 1])) ? [text(' ')] : [];
+    if (!isBlock(node)) {
+      return [...separator, node];
+    }
+    if (!node.children) {
+      page.warn(`a ${node.type} block can't sit inside a line of text, so it was left out`);
+      return [];
+    }
+    return [...separator, ...toPhrasing(node.children, page)];
+  });
 }
 
 /**
@@ -267,7 +281,7 @@ const componentConverters = {
 const htmlConverters = {
   a: (node, page) => {
     const {href} = readProps(node, ['href'], page);
-    const children = toPhrasing(convertChildren(node, page));
+    const children = toPhrasing(convertChildren(node, page), page);
     return href ? [{type: 'link', url: page.resolveUrl(href), children}] : children;
   },
   br: () => [{type: 'break'}],
@@ -277,9 +291,10 @@ const htmlConverters = {
     const {src, alt} = readProps(node, ['src', 'alt'], page);
     return convertImage(src, alt, page);
   },
-  p: (node, page) => [paragraph(toPhrasing(convertChildren(node, page)))],
+  // MDX allows blocks such as lists and code inside <p>, so it converts like <div>.
+  p: (node, page) => toBlocks(convertChildren(node, page)),
   summary: (node, page) => [
-    paragraph([strong(toPhrasing(convertChildren(node, page)))]),
+    paragraph([strong(toPhrasing(convertChildren(node, page), page))]),
   ],
   // Inline SVGs in the content are decorative swatches with no text equivalent.
   svg: () => [],
@@ -289,7 +304,7 @@ function convertJsx(node, page) {
   const {name} = node;
   const htmlHeadingDepth = /^h([1-6])$/.exec(name ?? '')?.[1];
   if (htmlHeadingDepth) {
-    return [heading(Number(htmlHeadingDepth), toPhrasing(convertChildren(node, page)))];
+    return [heading(Number(htmlHeadingDepth), toPhrasing(convertChildren(node, page), page))];
   }
   if (Object.hasOwn(page.componentText, name)) {
     return markdownParser.parse(page.componentText[name]).children;
@@ -345,7 +360,7 @@ function convertParagraph(node, page) {
     node.children.some(isJsx) &&
     node.children.every((child) => isJsx(child) || isBlankText(child));
   const children = convertChildren(node, page);
-  return holdsOnlyJsx ? toBlocks(children) : [paragraph(toPhrasing(children))];
+  return holdsOnlyJsx ? toBlocks(children) : [paragraph(toPhrasing(children, page))];
 }
 
 function convertNode(node, page) {
@@ -363,6 +378,8 @@ function convertNode(node, page) {
       return [{...node, url: page.resolveUrl(node.url)}];
     case 'image':
       return convertImage(node.url, node.alt, page);
+    case 'imageReference':
+      return convertImage(page.definitionUrls.get(node.identifier), node.alt, page);
     case 'leafDirective':
     case 'textDirective':
       // Prose such as "note:this" parses as a directive, so restore the source text.
@@ -455,8 +472,21 @@ export function convertMdxPage({mdx, resolveUrl, componentText, warn}) {
     escapeMarkdownHeadingIds(mdx),
     admonitionKeywords,
   );
-  const page = {source, resolveUrl, componentText, warn, portfolioEntries: []};
-  const blocks = toBlocks(convertChildren(mdxParser.parse(source), page));
+  const tree = mdxParser.parse(source);
+  const definitionUrls = new Map(
+    tree.children
+      .filter((node) => node.type === 'definition')
+      .map(({identifier, url}) => [identifier, url]),
+  );
+  const page = {
+    source,
+    definitionUrls,
+    resolveUrl,
+    componentText,
+    warn,
+    portfolioEntries: [],
+  };
+  const blocks = toBlocks(convertChildren(tree, page));
   const isPageTitle = blocks[0]?.type === 'heading' && blocks[0].depth === 1;
   const body = isPageTitle ? blocks.slice(1) : blocks;
   nestHeadings(body);
