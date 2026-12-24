@@ -1,0 +1,401 @@
+import path from 'node:path';
+
+import remarkComment from '@slorber/remark-comment';
+import {
+  admonitionTitleToDirectiveLabel,
+  escapeMarkdownHeadingIds,
+} from '@docusaurus/utils';
+import {toString} from 'mdast-util-to-string';
+import remarkDirective from 'remark-directive';
+import remarkFrontmatter from 'remark-frontmatter';
+import remarkGfm from 'remark-gfm';
+import remarkMdx from 'remark-mdx';
+import remarkParse from 'remark-parse';
+import remarkStringify from 'remark-stringify';
+import {unified} from 'unified';
+
+const admonitionKeywords = [
+  'secondary',
+  'info',
+  'success',
+  'danger',
+  'note',
+  'tip',
+  'warning',
+  'important',
+  'caution',
+];
+
+const flowContainerTypes = new Set(['root', 'blockquote', 'listItem']);
+
+const phrasingTypes = new Set([
+  'break',
+  'delete',
+  'emphasis',
+  'footnoteReference',
+  'image',
+  'inlineCode',
+  'link',
+  'linkReference',
+  'strong',
+  'text',
+]);
+
+const mdxParser = unified()
+  .use(remarkParse)
+  .use(remarkFrontmatter)
+  .use(remarkMdx)
+  .use(remarkComment, {ast: true})
+  .use(remarkDirective)
+  .use(remarkGfm);
+
+const markdownParser = unified().use(remarkParse).use(remarkGfm);
+
+const markdownWriter = unified()
+  .use(remarkGfm, {tablePipeAlign: false})
+  .use(remarkStringify, {bullet: '-', rule: '-'});
+
+const text = (value) => ({type: 'text', value});
+const paragraph = (children) => ({type: 'paragraph', children});
+const strong = (children) => ({type: 'strong', children});
+const heading = (depth, children) => ({type: 'heading', depth, children});
+const link = (url, label) => ({type: 'link', url, children: [text(label)]});
+
+function isJsx(node) {
+  return node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement';
+}
+
+function isBlankText(node) {
+  return node.type === 'text' && node.value.trim() === '';
+}
+
+/** Wraps loose inline nodes in paragraphs, because flow containers hold only blocks. */
+function toBlocks(nodes) {
+  const blocks = [];
+  let inlineRun = [];
+  const flushInlineRun = () => {
+    if (!inlineRun.every(isBlankText)) {
+      blocks.push(paragraph(inlineRun));
+    }
+    inlineRun = [];
+  };
+  for (const node of nodes) {
+    if (phrasingTypes.has(node.type)) {
+      inlineRun.push(node);
+    } else {
+      flushInlineRun();
+      blocks.push(node);
+    }
+  }
+  flushInlineRun();
+  return blocks;
+}
+
+/** Unwraps paragraphs and headings so that their text can sit inside a heading, link, or cell. */
+function toPhrasing(nodes) {
+  return nodes.flatMap((node) =>
+    phrasingTypes.has(node.type) ? [node] : toPhrasing(node.children ?? []),
+  );
+}
+
+/** Evaluates the literal strings and arrays that content passes as JSX props. */
+function evaluateLiteral(expression) {
+  switch (expression?.type) {
+    case 'Literal':
+      return expression.value;
+    case 'ArrayExpression':
+      return expression.elements.map(evaluateLiteral);
+    default:
+      return undefined;
+  }
+}
+
+/** Returns the element's props. A prop that isn't a literal is `undefined`. */
+function readProps(node) {
+  const props = {};
+  for (const attribute of node.attributes) {
+    if (attribute.type !== 'mdxJsxAttribute') {
+      continue;
+    }
+    const isExpression = typeof attribute.value === 'object' && attribute.value !== null;
+    props[attribute.name] = isExpression
+      ? evaluateLiteral(attribute.value.data?.estree?.body[0]?.expression)
+      : attribute.value;
+  }
+  return props;
+}
+
+function convertWorkCard(node, page) {
+  const card = readProps(node);
+  page.portfolioEntries.push({
+    title: card.title,
+    url: page.resolveUrl(card.href),
+    description: card.description,
+  });
+
+  const facts = [
+    `Type: ${card.category}`,
+    card.myRole && `My role: ${card.myRole}`,
+    `Topics: ${card.tags.join(', ')}`,
+  ].filter(Boolean);
+  const links = [
+    [card.action, card.href],
+    [card.secondaryAction, card.secondaryHref],
+    [card.tertiaryAction, card.tertiaryHref],
+  ].filter(([label, url]) => label && url);
+
+  return [
+    heading(3, [text(card.title)]),
+    paragraph([text(card.description)]),
+    {
+      type: 'list',
+      spread: false,
+      children: [
+        ...facts.map((fact) => paragraph([text(fact)])),
+        ...links.map(([label, url]) => paragraph([link(page.resolveUrl(url), label)])),
+      ].map((item) => ({type: 'listItem', spread: false, children: [item]})),
+    },
+  ];
+}
+
+/** Records each `[title](url): description` list item as a portfolio entry. */
+function convertMoreProjects(node, page) {
+  const children = convertChildren(node, page);
+  const listItems = children
+    .filter((child) => child.type === 'list')
+    .flatMap((list) => list.children);
+  for (const item of listItems) {
+    const [projectLink, ...rest] = item.children[0].children;
+    page.portfolioEntries.push({
+      title: toString(projectLink),
+      url: projectLink.url,
+      description: toString(rest).replace(/^:\s*/, ''),
+    });
+  }
+  return [heading(2, [text('More projects and guides')]), ...children];
+}
+
+const componentConverters = {
+  FeaturedWorkGrid: convertChildren,
+  FeaturedWorkSection: (node, page) => [
+    heading(2, [text('Featured work')]),
+    ...convertChildren(node, page),
+  ],
+  MoreProjects: convertMoreProjects,
+  RoleDirectory: convertChildren,
+  RoleFilter: () => [],
+  RoleResults: convertChildren,
+  RoleSection: (node, page) => [
+    heading(2, [text(readProps(node).title)]),
+    ...convertChildren(node, page),
+  ],
+  TabItem: (node, page) => [
+    paragraph([strong([text(readProps(node).label ?? readProps(node).value)])]),
+    ...toBlocks(convertChildren(node, page)),
+  ],
+  Tabs: convertChildren,
+  WorkCard: convertWorkCard,
+};
+
+const htmlConverters = {
+  a: (node, page) => [
+    {
+      type: 'link',
+      url: page.resolveUrl(readProps(node).href),
+      children: toPhrasing(convertChildren(node, page)),
+    },
+  ],
+  br: () => [{type: 'break'}],
+  details: convertChildren,
+  div: (node, page) => toBlocks(convertChildren(node, page)),
+  img: (node, page) => convertImage(readProps(node).src, readProps(node).alt, page),
+  p: (node, page) => [paragraph(toPhrasing(convertChildren(node, page)))],
+  summary: (node, page) => [
+    paragraph([strong(toPhrasing(convertChildren(node, page)))]),
+  ],
+  // Inline SVGs in the content are decorative swatches with no text equivalent.
+  svg: () => [],
+};
+
+function convertJsx(node, page) {
+  const {name} = node;
+  const htmlHeadingDepth = /^h([1-6])$/.exec(name ?? '')?.[1];
+  if (htmlHeadingDepth) {
+    return [heading(Number(htmlHeadingDepth), toPhrasing(convertChildren(node, page)))];
+  }
+  if (Object.hasOwn(page.componentText, name)) {
+    return markdownParser.parse(page.componentText[name]).children;
+  }
+  const convert = componentConverters[name] ?? htmlConverters[name];
+  if (convert) {
+    return convert(node, page);
+  }
+  page.warn(`<${name}> has no text conversion, so only its children were kept`);
+  return convertChildren(node, page);
+}
+
+/** Local images get hashed file names at build time, so only their alt text is kept. */
+function convertImage(url, alt, page) {
+  if (/^https?:/.test(url)) {
+    return [{type: 'image', url, alt}];
+  }
+  return alt ? [text(`(Image: ${alt})`)] : [];
+}
+
+function convertExpression(node, page) {
+  const statement = node.data?.estree?.body[0];
+  if (!statement) {
+    return [];
+  }
+  const value = evaluateLiteral(statement.expression);
+  if (typeof value === 'string') {
+    return [text(value)];
+  }
+  page.warn(`{${node.value}} can't be converted to text and was left out`);
+  return [];
+}
+
+function convertAdmonition(node, page) {
+  const [firstChild, ...otherChildren] = node.children;
+  const hasTitle = firstChild?.data?.directiveLabel === true;
+  const title = hasTitle
+    ? convertChildren(firstChild, page)
+    : [text(node.name[0].toUpperCase() + node.name.slice(1))];
+  const body = {children: hasTitle ? otherChildren : node.children};
+  return [
+    {
+      type: 'blockquote',
+      children: [paragraph([strong(title)]), ...toBlocks(convertChildren(body, page))],
+    },
+  ];
+}
+
+function convertParagraph(node, page) {
+  // MDX parses one-line JSX such as <h3>Title</h3> as a paragraph that contains
+  // the element. The element itself is the block.
+  const holdsOnlyJsx =
+    node.children.some(isJsx) &&
+    node.children.every((child) => isJsx(child) || isBlankText(child));
+  const children = convertChildren(node, page);
+  return holdsOnlyJsx ? toBlocks(children) : [paragraph(toPhrasing(children))];
+}
+
+function convertNode(node, page) {
+  if (isJsx(node)) {
+    return convertJsx(node, page);
+  }
+  switch (node.type) {
+    case 'comment':
+    case 'mdxjsEsm':
+    case 'yaml':
+      return [];
+    case 'containerDirective':
+      return convertAdmonition(node, page);
+    case 'definition':
+      return [{...node, url: page.resolveUrl(node.url)}];
+    case 'image':
+      return convertImage(node.url, node.alt, page);
+    case 'leafDirective':
+    case 'textDirective':
+      // Prose such as "note:this" parses as a directive, so restore the source text.
+      return [
+        text(page.source.slice(node.position.start.offset, node.position.end.offset)),
+      ];
+    case 'link':
+      return [
+        {...node, url: page.resolveUrl(node.url), children: convertChildren(node, page)},
+      ];
+    case 'mdxFlowExpression':
+    case 'mdxTextExpression':
+      return convertExpression(node, page);
+    case 'paragraph':
+      return convertParagraph(node, page);
+    default:
+      break;
+  }
+  if (!node.children) {
+    return [node];
+  }
+  const children = convertChildren(node, page);
+  return [
+    {...node, children: flowContainerTypes.has(node.type) ? toBlocks(children) : children},
+  ];
+}
+
+function convertChildren(node, page) {
+  return node.children.flatMap((child) => convertNode(child, page));
+}
+
+function stripHeadingId(node) {
+  const lastChild = node.children.at(-1);
+  if (lastChild?.type === 'text') {
+    lastChild.value = lastChild.value.replace(/\s*\{#[\w-]+\}\s*$/, '');
+  }
+}
+
+/** Nests a page's headings under the H2 that `llms-full.txt` gives the page. */
+function nestHeadings(blocks) {
+  for (const block of blocks) {
+    if (block.type === 'heading') {
+      stripHeadingId(block);
+      block.depth = Math.min(block.depth + 1, 6);
+    } else if (block.children) {
+      nestHeadings(block.children);
+    }
+  }
+}
+
+/**
+ * Makes the function that turns a link in one page into an absolute URL.
+ *
+ * Links to `.md` and `.mdx` files resolve through `urlsBySourcePath`. If a file
+ * has no published page, the function warns and falls back to the page's own URL.
+ */
+export function createUrlResolver({sourcePath, pageUrl, urlsBySourcePath, warn}) {
+  return (url) => {
+    if (/^[a-z][a-z\d+.-]*:/i.test(url)) {
+      return url;
+    }
+    const [, linkedFile, hash = ''] = /^([^#?]+\.mdx?)(#.*)?$/.exec(url) ?? [];
+    if (!linkedFile) {
+      return new URL(url, pageUrl).href;
+    }
+    const linkedPath = path.resolve(path.dirname(sourcePath), linkedFile);
+    const linkedUrl = urlsBySourcePath.get(linkedPath);
+    if (!linkedUrl) {
+      warn(`the link to ${url} doesn't match a published page`);
+    }
+    return (linkedUrl ?? pageUrl) + hash;
+  };
+}
+
+/** Undoes the writer's `\&` escapes in link URLs, which break when read as plain text. */
+function unescapeLinkUrls(markdown) {
+  return markdown.replace(/\]\(\S+\)/g, (destination) => destination.replaceAll('\\&', '&'));
+}
+
+/**
+ * Converts one MDX page to plain Markdown, without the page's own H1.
+ *
+ * `componentText` maps a component name to the Markdown that stands in for it.
+ * Returns the Markdown (empty when the page has no text) and the portfolio
+ * entries found in work cards and the "More projects" list. Throws if the MDX
+ * doesn't parse. Calls `warn` for anything it has to leave out.
+ */
+export function convertMdxPage({mdx, resolveUrl, componentText, warn}) {
+  const source = admonitionTitleToDirectiveLabel(
+    escapeMarkdownHeadingIds(mdx),
+    admonitionKeywords,
+  );
+  const page = {source, resolveUrl, componentText, warn, portfolioEntries: []};
+  const blocks = toBlocks(convertChildren(mdxParser.parse(source), page));
+  const isPageTitle = blocks[0]?.type === 'heading' && blocks[0].depth === 1;
+  const body = isPageTitle ? blocks.slice(1) : blocks;
+  nestHeadings(body);
+  return {
+    markdown: unescapeLinkUrls(
+      markdownWriter.stringify({type: 'root', children: body}).trim(),
+    ),
+    portfolioEntries: page.portfolioEntries,
+  };
+}

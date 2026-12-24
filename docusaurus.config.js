@@ -7,6 +7,8 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 import path from 'path';
 
+import llmsTxtPlugin from './scripts/llms-txt/plugin.mjs';
+
 const portfolioLightPrismTheme = {
   ...prismThemes.github,
   styles: prismThemes.github.styles.map((tokenStyle) => {
@@ -164,6 +166,37 @@ const config = {
       },
     ],
     require.resolve('docusaurus-plugin-image-zoom'),
+    [
+      llmsTxtPlugin,
+      {
+        summary:
+          'The website of Josh Wong, a senior technical writer and content strategist in Kanagawa, Japan, who works on developer documentation, content strategy, and AI-driven development.',
+        profiles: [
+          {
+            title: 'LinkedIn',
+            url: 'https://www.linkedin.com/in/wongjoshua/',
+            description: 'Experience and skills.',
+          },
+          {
+            title: 'GitHub',
+            url: 'https://github.com/josh-wong',
+            description: 'Open-source projects and the source of this site.',
+          },
+          {
+            title: 'GitLab',
+            url: 'https://gitlab.com/josh-wong',
+            description: 'More open-source projects.',
+          },
+        ],
+        // Text for components whose content isn't in the MDX source.
+        componentText: {
+          CardRowPassGen: 'Download the installer from the source page.',
+          CardRowSignalStickers: 'The sticker packs and their install links are on the source page.',
+          OneDrivePresentation: 'The presentation is embedded on the source page.',
+          Redirect: 'Tegata has its own site at <https://tegata.080f53.com>.',
+        },
+      },
+    ],
     [
       '@docusaurus/plugin-pwa',
       {

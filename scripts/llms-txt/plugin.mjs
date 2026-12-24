@@ -1,0 +1,188 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+import logger from '@docusaurus/logger';
+
+import {convertMdxPage, createUrlResolver} from './mdxToMarkdown.mjs';
+
+function toSortKey(sourcePath) {
+  // An index page introduces its folder, so it sorts before the folder's other pages.
+  return sourcePath.replace(/index\.mdx?$/, '');
+}
+
+function compareSourcePaths(a, b) {
+  return toSortKey(a.sourcePath) < toSortKey(b.sourcePath) ? -1 : 1;
+}
+
+/** Lists the public docs, with the Portfolio page first and each project's pages together. */
+function listDocPages(docsContent, toPage) {
+  return docsContent.loadedVersions
+    .flatMap((version) => version.docs)
+    .filter((doc) => !doc.draft && !doc.unlisted)
+    .map(toPage)
+    .sort(compareSourcePaths);
+}
+
+/** Lists the public blog posts, newest first. */
+function listBlogPages(blogContent, toPage) {
+  return blogContent.blogPosts
+    .map((post) => post.metadata)
+    .filter((post) => !post.unlisted)
+    .sort((a, b) => b.date - a.date)
+    .map(toPage);
+}
+
+/** Prefixes a page's title with its project's, because titles such as "Conclusion" repeat. */
+function nameWithProject(page, docPages, portfolioUrl) {
+  const projectPath = page.url.slice(portfolioUrl.length).split('/')[0];
+  const projectUrl = `${portfolioUrl}${projectPath}/`;
+  const project = docPages.find((candidate) => candidate.url === projectUrl);
+  return project && project !== page ? `${project.title}: ${page.title}` : page.title;
+}
+
+function firstSentence(description) {
+  const [sentence] = new Intl.Segmenter('en', {granularity: 'sentence'}).segment(description);
+  return sentence?.segment.trim() ?? '';
+}
+
+function formatLink({title, url, description}) {
+  return `- [${title}](${url})${description ? `: ${description}` : ''}`;
+}
+
+function formatIndex({siteTitle, summary, sections}) {
+  const sectionTexts = sections.map(
+    ({title, links}) => `## ${title}\n\n${links.map(formatLink).join('\n')}`,
+  );
+  return `${[`# ${siteTitle}`, `> ${summary}`, ...sectionTexts].join('\n\n')}\n`;
+}
+
+function formatFullText({siteTitle, summary, pages}) {
+  const pageTexts = pages.map(({title, url, publishedOn, markdown}) =>
+    [
+      `## ${title}`,
+      `Source: ${url}`,
+      publishedOn && `Published: ${publishedOn}`,
+      markdown,
+    ]
+      .filter(Boolean)
+      .join('\n\n'),
+  );
+  return `${[`# ${siteTitle}`, `> ${summary}`, ...pageTexts].join('\n\n')}\n`;
+}
+
+/**
+ * Docusaurus plugin that writes `llms.txt` and `llms-full.txt` to the build output.
+ *
+ * Runs for the default locale only. Options:
+ * - `summary`: the blockquote under the site title in both files.
+ * - `profiles`: `{title, url, description}` links for the Profiles section.
+ * - `componentText`: Markdown to use in place of a component, by component name.
+ */
+export default function llmsTxtPlugin(context, {summary, profiles, componentText}) {
+  const {siteConfig, siteDir, i18n} = context;
+  let docPages = [];
+  let blogPages = [];
+
+  const toPage = ({title, description, source, permalink, date}) => ({
+    title,
+    description,
+    publishedOn: date?.toISOString().slice(0, 10),
+    sourcePath: source.replace(/^@site/, siteDir),
+    url: siteConfig.url + permalink,
+  });
+
+  async function convertPage(page, urlsBySourcePath) {
+    const warn = (message) =>
+      logger.warn`llms-txt: path=${path.relative(siteDir, page.sourcePath)}: ${message}`;
+    const resolveUrl = createUrlResolver({
+      sourcePath: page.sourcePath,
+      pageUrl: page.url,
+      urlsBySourcePath,
+      warn,
+    });
+    const mdx = await fs.readFile(page.sourcePath, 'utf8');
+    return {...page, ...convertMdxPage({mdx, resolveUrl, componentText, warn})};
+  }
+
+  return {
+    name: 'llms-txt',
+
+    allContentLoaded({allContent}) {
+      docPages = listDocPages(
+        allContent['docusaurus-plugin-content-docs'].default,
+        toPage,
+      );
+      blogPages = listBlogPages(
+        allContent['docusaurus-plugin-content-blog'].default,
+        toPage,
+      );
+    },
+
+    async postBuild({outDir}) {
+      if (i18n.currentLocale !== i18n.defaultLocale) {
+        return;
+      }
+      const urlsBySourcePath = new Map(
+        [...docPages, ...blogPages].map((page) => [page.sourcePath, page.url]),
+      );
+      const convert = (page) => convertPage(page, urlsBySourcePath);
+      const docs = await Promise.all(docPages.map(convert));
+      const posts = await Promise.all(blogPages.map(convert));
+
+      const portfolio = docs[0];
+      const site = {siteTitle: siteConfig.title, summary};
+      const portfolioLink = {
+        title: portfolio.title,
+        url: portfolio.url,
+        description: 'Selected work, grouped by area, with links to every project.',
+      };
+      const index = formatIndex({
+        ...site,
+        sections: [
+          {
+            title: 'Portfolio and projects',
+            links: [portfolioLink, ...portfolio.portfolioEntries],
+          },
+          {
+            title: 'Writing',
+            links: posts.map((post) => ({
+              ...post,
+              description: firstSentence(post.description),
+            })),
+          },
+          {title: 'Profiles', links: profiles},
+          {
+            title: 'Optional',
+            links: [
+              {
+                title: 'Full text',
+                url: `${siteConfig.url}/llms-full.txt`,
+                description: 'Portfolio, project documentation, and blog posts in one file.',
+              },
+              {
+                title: 'Guidance for AI agents',
+                url: `${siteConfig.url}/AGENTS.md`,
+                description: 'How to cite, use, and describe this site.',
+              },
+            ],
+          },
+        ],
+      });
+      const fullText = formatFullText({
+        ...site,
+        pages: [
+          ...docs.map((page) => ({
+            ...page,
+            title: nameWithProject(page, docs, portfolio.url),
+          })),
+          ...posts,
+        ],
+      });
+
+      await Promise.all([
+        fs.writeFile(path.join(outDir, 'llms.txt'), index),
+        fs.writeFile(path.join(outDir, 'llms-full.txt'), fullText),
+      ]);
+    },
+  };
+}
