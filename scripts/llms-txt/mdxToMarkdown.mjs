@@ -51,9 +51,22 @@ const mdxParser = unified()
 
 const markdownParser = unified().use(remarkParse).use(remarkGfm);
 
+/**
+ * Writes the document with `&` left as is in link and image URLs. The writer's
+ * default `\&` is valid Markdown, but it breaks a URL that is read as plain text.
+ */
+function writeRoot(node, parent, state, info) {
+  state.unsafe = state.unsafe.map((pattern) =>
+    pattern.character === '&'
+      ? {...pattern, notInConstruct: ['destinationLiteral', 'destinationRaw']}
+      : pattern,
+  );
+  return state.containerFlow(node, info);
+}
+
 const markdownWriter = unified()
   .use(remarkGfm, {tablePipeAlign: false})
-  .use(remarkStringify, {bullet: '-', rule: '-'});
+  .use(remarkStringify, {bullet: '-', rule: '-', handlers: {root: writeRoot}});
 
 const text = (value) => ({type: 'text', value});
 const paragraph = (children) => ({type: 'paragraph', children});
@@ -454,11 +467,6 @@ export function createUrlResolver({sourcePath, pageUrl, urlsBySourcePath, warn})
   };
 }
 
-/** Undoes the writer's `\&` escapes in link URLs, which break when read as plain text. */
-function unescapeLinkUrls(markdown) {
-  return markdown.replace(/\]\(\S+\)/g, (destination) => destination.replaceAll('\\&', '&'));
-}
-
 /**
  * Converts one MDX page to plain Markdown, without the page's own H1.
  *
@@ -491,9 +499,7 @@ export function convertMdxPage({mdx, resolveUrl, componentText, warn}) {
   const body = isPageTitle ? blocks.slice(1) : blocks;
   nestHeadings(body);
   return {
-    markdown: unescapeLinkUrls(
-      markdownWriter.stringify({type: 'root', children: body}).trim(),
-    ),
+    markdown: markdownWriter.stringify({type: 'root', children: body}).trim(),
     portfolioEntries: page.portfolioEntries,
   };
 }
