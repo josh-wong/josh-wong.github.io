@@ -1,0 +1,6 @@
+# All crawlers are welcome, including AI crawlers.
+# Guidance for AI agents: https://www.080f53.com/AGENTS.md
+User-agent: *
+Disallow:
+
+Sitemap: https://www.080f53.com/sitemap.xml

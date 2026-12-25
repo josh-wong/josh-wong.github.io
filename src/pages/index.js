@@ -41,9 +41,9 @@ export default function Home() {
   useBrokenLinks().collectAnchor('connect');
   return (
     <Layout
-      title={translate({message: 'Documentation, content strategy, and AI-driven development'})}
+      title={translate({message: 'Documentation, content strategy, and AI-driven product development'})}
       description={translate({
-        message: 'Josh Wong is a senior technical writer and content strategist in Fujisawa, Kanagawa, Japan. Selected work in developer documentation, content strategy, and AI-driven development.',
+        message: 'Josh Wong is a senior technical writer and content strategist in Fujisawa, Kanagawa, Japan. Selected work in developer documentation, content strategy, and AI-driven product development.',
       })}>
       <main className="container">
         <header className={styles.hero}>
@@ -52,7 +52,7 @@ export default function Home() {
             <br />
             <Translate>Content strategy.</Translate>
             <br />
-            <Translate>AI-driven development.</Translate>
+            <Translate>AI-driven product development.</Translate>
           </Heading>
           <p className={styles.intro}>
             <Translate>
