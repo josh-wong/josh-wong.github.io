@@ -1,9 +1,10 @@
-import path from 'node:path';
-
 import remarkComment from '@slorber/remark-comment';
 import {
   admonitionTitleToDirectiveLabel,
   escapeMarkdownHeadingIds,
+  parseLocalURLPath,
+  resolveMarkdownLinkPathname,
+  serializeURLPath,
 } from '@docusaurus/utils';
 import {toString} from 'mdast-util-to-string';
 import remarkDirective from 'remark-directive';
@@ -483,24 +484,26 @@ function nestHeadings(blocks) {
 /**
  * Makes the function that turns a link in one page into an absolute URL.
  *
- * Links to `.md` and `.mdx` files resolve through `urlsBySourcePath`. If a file
- * has no published page, the function warns and falls back to the page's own URL.
+ * Links to `.md` and `.mdx` files resolve as Docusaurus resolves them, through its
+ * `linkContext`: the page's `sourceFilePath` and `contentPaths`, the `siteDir`, and the
+ * `sourceToPermalink` map. If a file has no published page, the function warns and
+ * falls back to the page's own URL.
  */
-export function createUrlResolver({sourcePath, pageUrl, urlsBySourcePath, warn}) {
+export function createUrlResolver({pageUrl, linkContext, warn}) {
   return (url) => {
     if (/^[a-z][a-z\d+.-]*:/i.test(url)) {
       return url;
     }
-    const [, linkedFile, hash = ''] = /^([^#?]+\.mdx?)(#.*)?$/.exec(url) ?? [];
-    if (!linkedFile) {
+    const localPath = parseLocalURLPath(url);
+    if (!localPath || !/\.mdx?$/i.test(localPath.pathname)) {
       return new URL(url, pageUrl).href;
     }
-    const linkedPath = path.resolve(path.dirname(sourcePath), linkedFile);
-    const linkedUrl = urlsBySourcePath.get(linkedPath);
-    if (!linkedUrl) {
+    let pathname = resolveMarkdownLinkPathname(localPath.pathname, linkContext);
+    if (!pathname) {
       warn(`the link to ${url} doesn't match a published page`);
+      pathname = new URL(pageUrl).pathname;
     }
-    return (linkedUrl ?? pageUrl) + hash;
+    return new URL(serializeURLPath({...localPath, pathname}), pageUrl).href;
   };
 }
 

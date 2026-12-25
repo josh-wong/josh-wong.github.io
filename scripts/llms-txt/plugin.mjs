@@ -17,16 +17,16 @@ function compareSourcePaths(a, b) {
 /** Lists the published docs, with the Portfolio page first and each project's pages together. */
 function listDocPages(docsContent, toPage) {
   return docsContent.loadedVersions
-    .flatMap((version) => version.docs)
+    .flatMap((version) => version.docs.map((doc) => ({...doc, contentPaths: version})))
     .filter((doc) => !doc.draft)
     .map(toPage)
     .sort(compareSourcePaths);
 }
 
 /** Lists the published blog posts, newest first. */
-function listBlogPages(blogContent, toPage) {
+function listBlogPages(blogContent, contentPaths, toPage) {
   return blogContent.blogPosts
-    .map((post) => post.metadata)
+    .map((post) => ({...post.metadata, contentPaths}))
     .sort((a, b) => b.date - a.date)
     .map(toPage);
 }
@@ -93,22 +93,29 @@ export default function llmsTxtPlugin(context, {summary, profiles, componentText
   let docPages = [];
   let blogPages = [];
 
-  const toPage = ({title, description, source, permalink, date, unlisted}) => ({
-    title,
-    description,
-    unlisted,
-    publishedOn: date?.toISOString().slice(0, 10),
-    sourcePath: source.replace(/^@site/, siteDir),
-    url: siteConfig.url + permalink,
+  const toPage = (metadata) => ({
+    title: metadata.title,
+    description: metadata.description,
+    unlisted: metadata.unlisted,
+    publishedOn: metadata.date?.toISOString().slice(0, 10),
+    source: metadata.source,
+    sourcePath: metadata.source.replace(/^@site/, siteDir),
+    contentPaths: metadata.contentPaths,
+    permalink: metadata.permalink,
+    url: siteConfig.url + metadata.permalink,
   });
 
-  async function convertPage(page, urlsBySourcePath) {
+  async function convertPage(page, sourceToPermalink) {
     const warn = (message) =>
       logger.warn`llms-txt: path=${path.relative(siteDir, page.sourcePath)}: ${message}`;
     const resolveUrl = createUrlResolver({
-      sourcePath: page.sourcePath,
       pageUrl: page.url,
-      urlsBySourcePath,
+      linkContext: {
+        sourceFilePath: page.sourcePath,
+        contentPaths: page.contentPaths,
+        siteDir,
+        sourceToPermalink,
+      },
       warn,
     });
     const mdx = await fs.readFile(page.sourcePath, 'utf8');
@@ -133,6 +140,8 @@ export default function llmsTxtPlugin(context, {summary, profiles, componentText
       );
       blogPages = listBlogPages(
         allContent['docusaurus-plugin-content-blog'].default,
+        // The blog's content doesn't include its folder. This is the blog plugin's default.
+        {contentPath: path.join(siteDir, 'blog')},
         toPage,
       );
     },
@@ -142,10 +151,10 @@ export default function llmsTxtPlugin(context, {summary, profiles, componentText
         return;
       }
       // Unlisted pages stay out of both files, but links to them still need their URLs.
-      const urlsBySourcePath = new Map(
-        [...docPages, ...blogPages].map((page) => [page.sourcePath, page.url]),
+      const sourceToPermalink = new Map(
+        [...docPages, ...blogPages].map((page) => [page.source, page.permalink]),
       );
-      const convert = (page) => convertPage(page, urlsBySourcePath);
+      const convert = (page) => convertPage(page, sourceToPermalink);
       const docs = await Promise.all(docPages.filter(isListed).map(convert));
       const posts = await Promise.all(blogPages.filter(isListed).map(convert));
 
