@@ -34,7 +34,7 @@ const portfolioDarkPrismTheme = {
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Josh Wong',
-  tagline: "Developer documentation, content strategy, and AI-driven development in Kanagawa, Japan",
+  tagline: "Developer documentation, content strategy, and AI-driven product development in Kanagawa, Japan",
   favicon: 'img/favicon.ico',
 
   // Set the production url of your site here
@@ -170,7 +170,7 @@ const config = {
       llmsTxtPlugin,
       {
         summary:
-          'The website of Josh Wong, a senior technical writer and content strategist in Kanagawa, Japan, who works on developer documentation, content strategy, and AI-driven development.',
+          'The website of Josh Wong, a senior technical writer and content strategist in Kanagawa, Japan, who works on developer documentation, content strategy, and AI-driven product development.',
         profiles: [
           {
             title: 'LinkedIn',
