@@ -14,22 +14,25 @@ function compareSourcePaths(a, b) {
   return toSortKey(a.sourcePath) < toSortKey(b.sourcePath) ? -1 : 1;
 }
 
-/** Lists the public docs, with the Portfolio page first and each project's pages together. */
+/** Lists the published docs, with the Portfolio page first and each project's pages together. */
 function listDocPages(docsContent, toPage) {
   return docsContent.loadedVersions
     .flatMap((version) => version.docs)
-    .filter((doc) => !doc.draft && !doc.unlisted)
+    .filter((doc) => !doc.draft)
     .map(toPage)
     .sort(compareSourcePaths);
 }
 
-/** Lists the public blog posts, newest first. */
+/** Lists the published blog posts, newest first. */
 function listBlogPages(blogContent, toPage) {
   return blogContent.blogPosts
     .map((post) => post.metadata)
-    .filter((post) => !post.unlisted)
     .sort((a, b) => b.date - a.date)
     .map(toPage);
+}
+
+function isListed(page) {
+  return !page.unlisted;
 }
 
 /**
@@ -90,9 +93,10 @@ export default function llmsTxtPlugin(context, {summary, profiles, componentText
   let docPages = [];
   let blogPages = [];
 
-  const toPage = ({title, description, source, permalink, date}) => ({
+  const toPage = ({title, description, source, permalink, date, unlisted}) => ({
     title,
     description,
+    unlisted,
     publishedOn: date?.toISOString().slice(0, 10),
     sourcePath: source.replace(/^@site/, siteDir),
     url: siteConfig.url + permalink,
@@ -137,12 +141,13 @@ export default function llmsTxtPlugin(context, {summary, profiles, componentText
       if (i18n.currentLocale !== i18n.defaultLocale) {
         return;
       }
+      // Unlisted pages stay out of both files, but links to them still need their URLs.
       const urlsBySourcePath = new Map(
         [...docPages, ...blogPages].map((page) => [page.sourcePath, page.url]),
       );
       const convert = (page) => convertPage(page, urlsBySourcePath);
-      const docs = await Promise.all(docPages.map(convert));
-      const posts = await Promise.all(blogPages.map(convert));
+      const docs = await Promise.all(docPages.filter(isListed).map(convert));
+      const posts = await Promise.all(blogPages.filter(isListed).map(convert));
 
       const portfolio = docs[0];
       const site = {siteTitle: siteConfig.title, summary};
