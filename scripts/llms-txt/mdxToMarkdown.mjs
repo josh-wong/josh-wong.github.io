@@ -424,19 +424,39 @@ function convertChildren(node, page) {
   return node.children.flatMap((child) => convertNode(child, page));
 }
 
+const headingIdPattern = /\s*\{#[\w-]+\}\s*$/;
+
 function stripHeadingId(node) {
   const lastChild = node.children.at(-1);
   if (lastChild?.type === 'text') {
-    lastChild.value = lastChild.value.replace(/\s*\{#[\w-]+\}\s*$/, '');
+    lastChild.value = lastChild.value.replace(headingIdPattern, '');
   }
 }
 
-/** Nests a page's headings under the H2 that `llms-full.txt` gives the page. */
+/**
+ * Leaves out the H1 that holds the page's title: one that opens the page, or a later
+ * one that matches `title`, such as an H1 below a banner. Keeps any other H1, because
+ * its text appears nowhere else.
+ */
+function removePageTitle(blocks, title) {
+  const titleIndex = blocks.findIndex(
+    (block, index) =>
+      block.type === 'heading' &&
+      block.depth === 1 &&
+      (index === 0 || toString(block).replace(headingIdPattern, '') === title),
+  );
+  return blocks.filter((_, index) => index !== titleIndex);
+}
+
+/**
+ * Nests a page's headings under the H2 that `llms-full.txt` gives the page. An H1
+ * nests as deep as an H2 does, because an H2 there always starts a new page.
+ */
 function nestHeadings(blocks) {
   for (const block of blocks) {
     if (block.type === 'heading') {
       stripHeadingId(block);
-      block.depth = Math.min(block.depth + 1, 6);
+      block.depth = Math.min(Math.max(block.depth, 2) + 1, 6);
     } else if (block.children) {
       nestHeadings(block.children);
     }
@@ -468,14 +488,14 @@ export function createUrlResolver({sourcePath, pageUrl, urlsBySourcePath, warn})
 }
 
 /**
- * Converts one MDX page to plain Markdown, without the page's own H1.
+ * Converts one MDX page to plain Markdown, without the H1 that holds its `title`.
  *
  * `componentText` maps a component name to the Markdown that stands in for it.
  * Returns the Markdown (empty when the page has no text) and the portfolio
  * entries found in work cards and the "More projects" list. Throws if the MDX
  * doesn't parse. Calls `warn` for anything it has to leave out.
  */
-export function convertMdxPage({mdx, resolveUrl, componentText, warn}) {
+export function convertMdxPage({mdx, title, resolveUrl, componentText, warn}) {
   const source = admonitionTitleToDirectiveLabel(
     escapeMarkdownHeadingIds(mdx),
     admonitionKeywords,
@@ -494,9 +514,7 @@ export function convertMdxPage({mdx, resolveUrl, componentText, warn}) {
     warn,
     portfolioEntries: [],
   };
-  const blocks = toBlocks(convertChildren(tree, page));
-  const isPageTitle = blocks[0]?.type === 'heading' && blocks[0].depth === 1;
-  const body = isPageTitle ? blocks.slice(1) : blocks;
+  const body = removePageTitle(toBlocks(convertChildren(tree, page)), title);
   nestHeadings(body);
   return {
     markdown: markdownWriter.stringify({type: 'root', children: body}).trim(),
