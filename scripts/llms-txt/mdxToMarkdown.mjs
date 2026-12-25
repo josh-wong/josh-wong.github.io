@@ -376,6 +376,12 @@ function convertParagraph(node, page) {
   return holdsOnlyJsx ? toBlocks(children) : [paragraph(toPhrasing(children, page))];
 }
 
+/** Makes a footnote's name unique in `llms-full.txt`, where all pages share one document. */
+function nameFootnote(node, page) {
+  const name = `${page.footnotePrefix}${node.identifier}`;
+  return {...node, identifier: name, label: name};
+}
+
 function convertNode(node, page) {
   if (isJsx(node)) {
     return convertJsx(node, page);
@@ -388,11 +394,18 @@ function convertNode(node, page) {
     case 'containerDirective':
       return convertAdmonition(node, page);
     case 'definition':
-      return [{...node, url: page.resolveUrl(node.url)}];
+      // The links and images that use a definition get its URL directly.
+      return [];
+    case 'footnoteDefinition':
+      return [
+        {...nameFootnote(node, page), children: toBlocks(convertChildren(node, page))},
+      ];
+    case 'footnoteReference':
+      return [nameFootnote(node, page)];
     case 'image':
       return convertImage(node.url, node.alt, page);
     case 'imageReference':
-      return convertImage(page.definitionUrls.get(node.identifier), node.alt, page);
+      return convertImage(page.definitions.get(node.identifier).url, node.alt, page);
     case 'leafDirective':
     case 'textDirective':
       // Prose such as "note:this" parses as a directive, so restore the source text.
@@ -403,6 +416,10 @@ function convertNode(node, page) {
       return [
         {...node, url: page.resolveUrl(node.url), children: convertChildren(node, page)},
       ];
+    case 'linkReference': {
+      const {url, title} = page.definitions.get(node.identifier);
+      return convertNode({type: 'link', url, title, children: node.children}, page);
+    }
     case 'mdxFlowExpression':
     case 'mdxTextExpression':
       return convertExpression(node, page);
@@ -487,28 +504,43 @@ export function createUrlResolver({sourcePath, pageUrl, urlsBySourcePath, warn})
   };
 }
 
+/** Maps each link definition's identifier to its node. The first of any duplicates wins. */
+function collectDefinitions(node, definitions = new Map()) {
+  if (node.type === 'definition' && !definitions.has(node.identifier)) {
+    definitions.set(node.identifier, node);
+  }
+  for (const child of node.children ?? []) {
+    collectDefinitions(child, definitions);
+  }
+  return definitions;
+}
+
 /**
  * Converts one MDX page to plain Markdown, without the H1 that holds its `title`.
  *
+ * `footnotePrefix` starts every footnote name, so it must differ for each page.
  * `componentText` maps a component name to the Markdown that stands in for it.
  * Returns the Markdown (empty when the page has no text) and the portfolio
  * entries found in work cards and the "More projects" list. Throws if the MDX
  * doesn't parse. Calls `warn` for anything it has to leave out.
  */
-export function convertMdxPage({mdx, title, resolveUrl, componentText, warn}) {
+export function convertMdxPage({
+  mdx,
+  title,
+  footnotePrefix,
+  resolveUrl,
+  componentText,
+  warn,
+}) {
   const source = admonitionTitleToDirectiveLabel(
     escapeMarkdownHeadingIds(mdx),
     admonitionKeywords,
   );
   const tree = mdxParser.parse(source);
-  const definitionUrls = new Map(
-    tree.children
-      .filter((node) => node.type === 'definition')
-      .map(({identifier, url}) => [identifier, url]),
-  );
   const page = {
     source,
-    definitionUrls,
+    definitions: collectDefinitions(tree),
+    footnotePrefix,
     resolveUrl,
     componentText,
     warn,

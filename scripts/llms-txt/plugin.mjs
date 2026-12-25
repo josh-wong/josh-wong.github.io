@@ -108,10 +108,15 @@ export default function llmsTxtPlugin(context, {summary, profiles, componentText
       warn,
     });
     const mdx = await fs.readFile(page.sourcePath, 'utf8');
-    return {
-      ...page,
-      ...convertMdxPage({mdx, title: page.title, resolveUrl, componentText, warn}),
-    };
+    const converted = convertMdxPage({
+      mdx,
+      title: page.title,
+      footnotePrefix: `${new URL(page.url).pathname}:`,
+      resolveUrl,
+      componentText,
+      warn,
+    });
+    return {...page, ...converted};
   }
 
   return {
